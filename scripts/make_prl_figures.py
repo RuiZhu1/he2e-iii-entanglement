@@ -753,7 +753,7 @@ def main():
     ap.add_argument("--data-dir", default=os.path.join(ROOT, "results", "lineshine_real", "6d_ellip_vel_112ch_I090"))
     ap.add_argument("--linz-dir", default=os.path.join(ROOT, "results", "lineshine_real", "6d_vel_verdict_linz"))
     ap.add_argument("--conv293-dir", default=os.path.join(ROOT, "results", "lineshine_real", "6d_ellip_vel_293ch_I090"))
-    ap.add_argument("--sae-dir", default="/home/marcelo-group/Desktop/lineshine-tdse/results/lineshine_real/ellip_1e")
+    ap.add_argument("--sae-dir", default="/home/marcelo-group/Desktop/he2e-i-linear-der/results/lineshine_real/ellip_1e")
     ap.add_argument("--semiclass-json", default=os.path.join(ROOT, "results", "semiclassical_2e_ellip_predictions.json"))
     ap.add_argument("--out-dir", default=os.path.join(ROOT, "paper", "figures"))
     args = ap.parse_args()

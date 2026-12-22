@@ -6,7 +6,7 @@ results and generate PRL-grade multi-panel analysis figures & JSON audit.
 Usage:
   /home/marcelo-group/miniconda3/envs/lcd/bin/python scripts/analyze_6d_ellip_results.py \
       --data-dir results/lineshine_real/6d_ellip_vel_112ch_I090 \
-      --sae-dir /home/marcelo-group/Desktop/lineshine-tdse/results/lineshine_real/ellip_1e
+      --sae-dir /home/marcelo-group/Desktop/he2e-i-linear-der/results/lineshine_real/ellip_1e
 """
 import argparse
 import csv
@@ -98,7 +98,7 @@ def parse_eps_from_name(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", default=os.path.join(ROOT, "results", "lineshine_real", "6d_ellip_vel_112ch_I090"))
-    ap.add_argument("--sae-dir", default="/home/marcelo-group/Desktop/lineshine-tdse/results/lineshine_real/ellip_1e")
+    ap.add_argument("--sae-dir", default="/home/marcelo-group/Desktop/he2e-i-linear-der/results/lineshine_real/ellip_1e")
     ap.add_argument("--out-prefix", default=os.path.join(ROOT, "figures", "fig_prl_6d_vel_he_ellipticity"))
     args = ap.parse_args()
 

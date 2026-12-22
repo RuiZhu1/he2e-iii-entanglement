@@ -1,6 +1,6 @@
-# Project 3 — Full-Dimensional Two-Electron Quantum Entanglement in Strong-Field Helium
+# he2e-iii-entanglement
 
-**Dedicated *Physical Review Letters* (PRL + Supplemental Material) workspace unifying the full-dimensional (3D+3D linear-polarization & 6D elliptical-polarization) two-electron quantum entanglement results split out from Paper 1 (`lineshine-tdse`) and Paper 2 (`he2e-elliptical-prl`).**
+**Full-Dimensional Two-Electron Quantum Entanglement in Strong-Field Helium** — dedicated *Physical Review Letters* (PRL + Supplemental Material) workspace unifying the full-dimensional (3D+3D linear-polarization & 6D elliptical-polarization) two-electron quantum entanglement results split out from Paper I (`he2e-i-linear-der`) and Paper II (`he2e-ii-elliptical-der`).
 
 ---
 

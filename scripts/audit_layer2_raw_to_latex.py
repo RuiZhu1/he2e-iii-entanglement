@@ -18,7 +18,7 @@ DIR_112 = os.path.join(ROOT, "results", "lineshine_real", "6d_ellip_vel_112ch_I0
 DIR_293 = os.path.join(ROOT, "results", "lineshine_real", "6d_ellip_vel_293ch_I090")
 DIR_LG  = os.path.join(ROOT, "results", "lineshine_real", "6d_ellip_112ch_I090")
 DIR_LZ  = os.path.join(ROOT, "results", "lineshine_real", "6d_vel_verdict_linz")
-DIR_SAE = "/home/marcelo-group/Desktop/lineshine-tdse/results/lineshine_real/ellip_1e"
+DIR_SAE = "/home/marcelo-group/Desktop/he2e-i-linear-der/results/lineshine_real/ellip_1e"
 
 HA_EV = 27.211386245988
 OMEGA = 0.1139083788875
