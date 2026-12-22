@@ -3,7 +3,9 @@ dist/
 lineshine_logs/
 results/lineshine_real/*.csv
 results/lineshine_real/*/*.csv
+results/linear_3d_entanglement/*.csv
 results/lineshine_donau/
+LINESHINE_ACCOUNT_AND_CONTRACT_REFERENCE.md
 *.ckpt
 *.ckpt.tmp
 __pycache__/
