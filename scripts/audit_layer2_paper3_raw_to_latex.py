@@ -64,6 +64,9 @@ def trace_stats(path: Path) -> dict:
     sv = np.maximum(d["s_vn"][m], 0.0)
     sl = np.maximum(d["s_lin"][m], 0.0)
     tv = t[m] / T0_400
+    pbi_ck = d["p_bi"][m]
+    ipbi_ck = int(np.argmax(pbi_ck))
+    i406 = int(np.argmin(np.abs(tv - 4.06)))
     return {
         "norm_end": float(d["norm"][-1]),
         "ion_loss": float(1.0 - d["norm"][-1]),
@@ -80,6 +83,15 @@ def trace_stats(path: Path) -> dict:
         "pii_max": float(d["p_ii"].max()),
         "pii_post1": float(d["p_ii"][t >= T0_400].max()),
         "t_pk_cyc": float(tv[int(np.argmax(sv))]),
+        "t_ion_cyc": float(tv[ipbi_ck]),
+        "pbi_at_ion": float(pbi_ck[ipbi_ck]),
+        "dsvn_ion": float(sv[ipbi_ck] - sv[0]),
+        "dslin_ion": float(sl[ipbi_ck] - sl[0]),
+        "pbi_at_crest": float(pbi_ck[i406]),
+        "dsvn_crest": float(sv[i406] - sv[0]),
+        "tv": tv,
+        "dsv_arr": sv - sv[0],
+        "pbi_arr": pbi_ck,
     }
 
 
@@ -298,6 +310,63 @@ def main():
     verify("SM S4 I=1.50 52ch ion loss (%)", 100.0 * s15["ion_loss"], 13.2, rel_tol=0.01)
     verify("SM S4 I=2.00 52ch ion loss (%)", 100.0 * s20["ion_loss"], 28.2, rel_tol=0.01)
     verify("SM S4 eps=0.50 ion loss (%)", 100.0 * e50["ion_loss"], 0.30, rel_tol=0.02)
+
+    print("\n=== PART 6: Physical Red-Line Gates (Dual Mechanism: Stark Crest vs Ionization Peak & Matched-Time Convergence) ===")
+    # 1. Table I ionization-peak dS_vN^ion column across all 16 rows
+    tab1_ion_claimed = [
+        ("3D LG 52ch I090 Full",  0.00528),
+        ("3D LG 52ch I090 Kmax0", 0.01014),
+        ("3D LG 88ch I090 Full",  0.00810),
+        ("3D LG 52ch I090 dr128", 0.01077),
+        ("3D LG 52ch I150 Full",  0.05264),
+        ("3D LG 88ch I150 Full",  0.04865),
+        ("3D LG 52ch I200 Full",  0.14147),
+        ("6D VG 112ch eps000",    0.00749),
+        ("6D VG 112ch eps020",    0.00596),
+        ("6D VG 112ch eps045",    0.00261),
+        ("6D VG 112ch eps050",    0.00223),
+        ("6D VG 112ch Kmax0 e0",  0.00793),
+        ("6D VG 112ch Kmax0 e20", 0.00643),
+        ("6D VG 293ch eps000",    0.00749),
+        ("6D VG 293ch eps020",    0.00562),
+    ]
+    for lbl, c_ion in tab1_ion_claimed:
+        verify(f"Table I {lbl}: dS_vN^ion", st[lbl]["dsvn_ion"], c_ion, rel_tol=0.003, abs_tol=1e-5)
+
+    # 2. Ellipticity ionization-peak retentions & 1-N retentions (no Stark/ionization conflation!)
+    e20 = st["6D VG 112ch eps020"]
+    e30 = trace_stats(RES_6D_112 / "he6d_vel_112ch_I090_full_eps030.csv")
+    verify("Red-Line 112ch 1-N retention (eps=0.45, %)", 100.0 * e45["ion_loss"] / e00["ion_loss"], 24.7, rel_tol=0.01)
+    verify("Red-Line 112ch 1-N retention (eps=0.50, %)", 100.0 * e50["ion_loss"] / e00["ion_loss"], 15.1, rel_tol=0.01)
+    verify("Red-Line 112ch ion dS_vN retention (0.20, %)", 100.0 * e20["dsvn_ion"] / e00["dsvn_ion"], 79.7, rel_tol=0.005)
+    verify("Red-Line 112ch ion dS_vN retention (0.30, %)", 100.0 * e30["dsvn_ion"] / e00["dsvn_ion"], 60.8, rel_tol=0.005)
+    verify("Red-Line 112ch ion dS_vN retention (0.45, %)", 100.0 * e45["dsvn_ion"] / e00["dsvn_ion"], 34.9, rel_tol=0.005)
+    verify("Red-Line 112ch ion dS_vN retention (0.50, %)", 100.0 * e50["dsvn_ion"] / e00["dsvn_ion"], 29.8, rel_tol=0.005)
+    verify("Red-Line 112ch P_BI@5.22 retention (0.20, %)", 100.0 * e20["pbi_at_ion"] / e00["pbi_at_ion"], 78.6, rel_tol=0.005)
+    verify("Red-Line 112ch dS_vN^ion/P_BI in [0.40,0.55] (eps<=0.30)",
+           1.0 if all(0.40 <= x["dsvn_ion"]/x["pbi_at_ion"] <= 0.55 for x in (e00, e20, e30)) else 0.0, 1.0)
+
+    # 3. Cross-gauge Stark-crest proof at t=4.06 T0 (6D VG vs 6D LG vs V_ee=0) & sub-cycle reversibility
+    lg45 = trace_stats(ROOT / "results" / "lineshine_real" / "6d_ellip_112ch_I090" / "he6d_112ch_I090_full_eps045.csv")
+    lg00 = trace_stats(ROOT / "results" / "lineshine_real" / "6d_ellip_112ch_I090" / "he6d_112ch_I090_full_eps000.csv")
+    verify("Red-Line Cross-Gauge Stark 6D LG eps045 @4.06", lg45["dsvn_crest"], 0.00695, rel_tol=0.005)
+    verify("Red-Line Cross-Gauge Stark VG vs LG diff (%)", 100.0 * abs(e45["dsvn_crest"] - lg45["dsvn_crest"]) / e45["dsvn_crest"], 0.6, abs_tol=0.15, rel_tol=0.25)
+    verify("Red-Line 6D LG eps000 P_II^max", lg00["pii_max"], 7.32e-5, rel_tol=0.01)
+    verify("Red-Line 6D VG V_ee=0 at t=4.06 T0 (==0)", v0_6d["dsvn_crest"], 0.0, abs_tol=1e-5)
+    verify("Red-Line eps=0.45 P_BI at t=4.06 T0", e45["pbi_at_crest"], 8.3e-4, rel_tol=0.02)
+    i464 = int(np.argmin(np.abs(e45["tv"] - 4.64)))
+    verify("Red-Line eps=0.45 reversibility dS(4.06)/dS(4.64)", e45["dsvn_crest"] / e45["dsv_arr"][i464], 4.4, rel_tol=0.02)
+    verify("Red-Line eps=0.45 P_BI at t=4.64 T0", e45["pbi_arr"][i464], 2.26e-3, rel_tol=0.01)
+
+    # 4. Matched-time 3D LG I=0.90 radial convergence (52ch vs dr=0.128 agrees within 0.3-1.3%!)
+    sdr = st["3D LG 52ch I090 dr128"]
+    for t_chk, c52, cdr in [(4.18, 0.00561, 0.00563), (4.87, 0.00656, 0.00658), (5.57, 0.00783, 0.00789), (8.00, 0.00233, 0.00230)]:
+        k1 = int(np.argmin(np.abs(s09["tv"] - t_chk)))
+        k2 = int(np.argmin(np.abs(sdr["tv"] - t_chk)))
+        verify(f"Red-Line 3D I090 matched t={t_chk:.2f} 52ch", s09["dsv_arr"][k1], c52, rel_tol=0.005, abs_tol=1e-5)
+        verify(f"Red-Line 3D I090 matched t={t_chk:.2f} dr128", sdr["dsv_arr"][k2], cdr, rel_tol=0.005, abs_tol=1e-5)
+        rel_d = abs(s09["dsv_arr"][k1] - sdr["dsv_arr"][k2]) / s09["dsv_arr"][k1]
+        verify(f"Red-Line 3D I090 matched t={t_chk:.2f} diff<=1.5%", 1.0 if rel_d <= 0.015 else 0.0, 1.0)
 
     n_pass = sum(1 for c in checks if c[0] == "PASS")
     n_fail = sum(1 for c in checks if c[0] == "FAIL")
