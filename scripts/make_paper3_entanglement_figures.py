@@ -125,6 +125,10 @@ def extract_trace_metrics(path: Path) -> dict:
     norm = d["norm"]
     pbi = d["p_bi"]
     pii = d["p_ii"]
+    pbi_ck = pbi[m]
+    ipbi_ck = int(np.argmax(pbi_ck))
+    # For 6D 112ch (29 ckpts), 4.06 T0 is Stark crest and 5.22 T0 is ionization peak (argmax pbi_ck)
+    i406 = int(np.argmin(np.abs(tv - 4.06)))
     return {
         "t_cyc_full": t / T0_400,
         "t_cyc": tv,
@@ -133,6 +137,7 @@ def extract_trace_metrics(path: Path) -> dict:
         "purity": pu,
         "norm": norm,
         "p_bi": pbi,
+        "p_bi_ck": pbi_ck,
         "p_ii": pii,
         "norm_end": float(norm[-1]),
         "ion_loss": float(1.0 - norm[-1]),
@@ -148,6 +153,14 @@ def extract_trace_metrics(path: Path) -> dict:
         "p_ii_max": float(pii.max()),
         "p_ii_post1_max": float(pii[t >= T0_400].max()),
         "t_peak_cyc": float(tv[int(np.argmax(sv))]),
+        "t_ion_cyc": float(tv[ipbi_ck]),
+        "p_bi_at_ion": float(pbi_ck[ipbi_ck]),
+        "d_s_vn_ion": float(sv[ipbi_ck] - sv[0]),
+        "d_s_lin_ion": float(sl[ipbi_ck] - sl[0]),
+        "t_crest_cyc": float(tv[i406]),
+        "p_bi_at_crest": float(pbi_ck[i406]),
+        "d_s_vn_crest": float(sv[i406] - sv[0]),
+        "d_s_lin_crest": float(sl[i406] - sl[0]),
     }
 
 
@@ -382,14 +395,14 @@ def make_fig2(ellip_112: dict, ellip_293: dict, der_112: dict, der_293: dict) ->
     )
     leg_a.get_frame().set_linewidth(0.85)
 
-    # ---- (b) 11-point ellipticity scan: DER & P_II collapse vs resilient Delta S_vN & Delta S_lin ----
+    # ---- (b) 11-point ellipticity scan: DER & P_II collapse vs Stark-crest & ionization-peak Delta S_vN ----
     eps_keys = ["000", "005", "010", "015", "020", "025", "030", "035", "040", "045", "050"]
     eps_v = np.array([int(k) / 100.0 for k in eps_keys], dtype=float)
     y_der_int = np.array([der_112[k]["int_95_155"] / der_112["000"]["int_95_155"] for k in eps_keys])
     y_pii = np.array([ellip_112[k]["p_ii_max"] / ellip_112["000"]["p_ii_max"] for k in eps_keys])
     y_ion = np.array([ellip_112[k]["ion_loss"] / ellip_112["000"]["ion_loss"] for k in eps_keys])
-    y_dsvn = np.array([ellip_112[k]["d_s_vn"] / ellip_112["000"]["d_s_vn"] for k in eps_keys])
-    y_dslin = np.array([ellip_112[k]["d_s_lin"] / ellip_112["000"]["d_s_lin"] for k in eps_keys])
+    y_dsvn_crest = np.array([ellip_112[k]["d_s_vn_crest"] / ellip_112["000"]["d_s_vn_crest"] for k in eps_keys])
+    y_dsvn_ion = np.array([ellip_112[k]["d_s_vn_ion"] / ellip_112["000"]["d_s_vn_ion"] for k in eps_keys])
 
     h_der, = ax_b.semilogy(eps_v, y_der_int, "v-", color=C["orange"], lw=1.9, ms=5.5, label=r"DER ($95$–$155\,\mathrm{eV}$)")
     h_pii, = ax_b.semilogy(eps_v, y_pii, "s--", color=C["red"], lw=1.8, ms=5.2, mfc="white", mew=1.4, label=r"Peak $P_{\mathrm{II}}$")
@@ -398,7 +411,7 @@ def make_fig2(ellip_112: dict, ellip_293: dict, der_112: dict, der_293: dict) ->
     # 293-channel gold stars at eps=0.20 (left axis: DER & P_II)
     r293_der = der_293["020"]["int_95_155"] / der_293["000"]["int_95_155"]
     r293_pii = ellip_293["020"]["p_ii_max"] / ellip_293["000"]["p_ii_max"]
-    r293_dsvn = ellip_293["020"]["d_s_vn"] / ellip_293["000"]["d_s_vn"]
+    r293_dsvn = ellip_293["020"]["d_s_vn_ion"] / ellip_293["000"]["d_s_vn_ion"]
     ax_b.semilogy([0.20], [r293_der], "*", color=C["amber"], mec=C["black"], mew=0.6, ms=10.5, zorder=8)
     ax_b.semilogy([0.20], [r293_pii], "*", color=C["amber"], mec=C["black"], mew=0.6, ms=10.5, zorder=8)
 
@@ -412,21 +425,21 @@ def make_fig2(ellip_112: dict, ellip_293: dict, der_112: dict, der_293: dict) ->
     ax_b.grid(True, which="major", ls=":", lw=0.6, color="#cbd5e1", alpha=0.75)
 
     ax_br = ax_b.twinx()
-    h_sv, = ax_br.plot(eps_v, y_dsvn, "o-", color=C["navy"], lw=2.1, ms=5.8, zorder=7,
-                       label=r"$\Delta S_{\mathrm{vN}}(\varepsilon)/\Delta S_{\mathrm{vN}}(0)$")
-    h_sl, = ax_br.plot(eps_v, y_dslin, "D--", color=C["purple"], mfc="white", mew=1.4, lw=1.65, ms=5.0, zorder=6,
-                       label=r"$\Delta S_{\mathrm{lin}}(\varepsilon)/\Delta S_{\mathrm{lin}}(0)$")
+    h_sv_c, = ax_br.plot(eps_v, y_dsvn_crest, "o-", color=C["navy"], lw=2.1, ms=5.6, zorder=7,
+                         label=r"Crest $\Delta S_{\mathrm{vN}}$ (right)")
+    h_sv_i, = ax_br.plot(eps_v, y_dsvn_ion, "D--", color=C["purple"], mfc="white", mew=1.45, lw=1.8, ms=5.2, zorder=6,
+                         label=r"Ion. $\Delta S_{\mathrm{vN}}$ (right)")
     h_293, = ax_br.plot([0.20], [r293_dsvn], "*", color=C["amber"], mec=C["black"], mew=0.6, ms=10.5, zorder=9,
-                        label=r"293-ch check")
-    ax_br.set_ylim(0.20, 1.18)
-    ax_br.set_yticks([0.2, 0.4, 0.6, 0.8, 1.0])
+                        label=r"293-ch ($\varepsilon=0.20$)")
+    ax_br.set_ylim(0.00, 1.16)
+    ax_br.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
     ax_br.set_ylabel(r"Entanglement retention (right)", color=C["navy"], labelpad=4.5)
     ax_br.tick_params(axis="y", colors=C["navy"], direction="in")
 
     leg_b = ax_b.legend(
-        [h_der, h_pii, h_ion, h_sv, h_sl, h_293],
+        [h_der, h_pii, h_ion, h_sv_c, h_sv_i, h_293],
         [r"DER ($95$–$155\,\mathrm{eV}$)", r"Peak $P_{\mathrm{II}}$", r"Ionization $1-N$",
-         r"$\Delta S_{\mathrm{vN}}$ (right)", r"$\Delta S_{\mathrm{lin}}$ (right)", r"293-ch ($\varepsilon=0.20$)"],
+         r"Crest $\Delta S_{\mathrm{vN}}$ (right)", r"Ion. $\Delta S_{\mathrm{vN}}$ (right)", r"293-ch ($\varepsilon=0.20$)"],
         loc="lower left", bbox_to_anchor=(0.0, 1.038, 1.12, 0.30), mode="expand",
         ncol=2, fontsize=9.0, handlelength=1.35, handletextpad=0.25,
         columnspacing=0.35, borderpad=0.24, labelspacing=0.16, **LEGEND_STYLE,
@@ -452,46 +465,47 @@ def make_fig3(lin_runs: dict, ellip_112: dict, ellip_293: dict, ellip_kmax0: dic
     ax_a = fig.add_axes([0.095, 0.130, 0.380, 0.595])
     ax_b = fig.add_axes([0.585, 0.130, 0.340, 0.595])
 
-    # ---- (a) Universal scaling of Delta S_vN & Delta S_lin vs single-continuum P_BI^max ----
-    p_grid = np.linspace(0.002, 0.25, 250)
-    sv_s95, sl_s95 = analytical_3mode_entropy(p_grid, s=0.95)
-    sv_s98, sl_s98 = analytical_3mode_entropy(p_grid, s=0.98)
+    # ---- (a) Log-log separation of ionization-driven scaling vs bound-state Stark dressing ----
+    p_grid = np.logspace(-3.4, -0.52, 260)
+    sv_s95, _ = analytical_3mode_entropy(p_grid, s=0.95)
+    sv_s985, _ = analytical_3mode_entropy(p_grid, s=0.985)
     sv_s100, _ = analytical_3mode_entropy(p_grid, s=1.00)
 
-    ax_a.fill_between(p_grid, sv_s98, sv_s95, color="#dbeafe", alpha=0.80, zorder=1,
-                      label=r"3-mode model ($s=0.95$–$0.98$)")
-    ax_a.plot(p_grid, sv_s95, "-", color=C["blue"], lw=1.35, zorder=2)
-    ax_a.plot(p_grid, sv_s98, "--", color=C["blue"], lw=1.25, zorder=2)
-    ax_a.plot(p_grid, sv_s100, ":", color=C["slate"], lw=1.35, zorder=2, label=r"Pure blockade ($s=1.00$)")
+    ax_a.fill_between(p_grid, sv_s985, sv_s95, color="#dbeafe", alpha=0.85, zorder=1,
+                      label=r"3-mode ($s=0.95$–$0.985$)")
+    ax_a.loglog(p_grid, sv_s95, "-", color=C["blue"], lw=1.35, zorder=2)
+    ax_a.loglog(p_grid, sv_s985, "--", color=C["blue"], lw=1.25, zorder=2)
+    ax_a.loglog(p_grid, sv_s100, ":", color=C["slate"], lw=1.45, zorder=2, label=r"Pure blockade ($s=1.00$)")
 
-    # Plot 3D linear Full (52ch + 88ch + dr128)
+    # Plot 3D linear Full at ionization-peak checkpoint (52ch + 88ch + dr128)
     lin_full_keys = ["3D_I090_52", "3D_I090_88", "3D_I090_dr128", "3D_I150_52", "3D_I150_88", "3D_I200_52"]
-    ax_a.plot([lin_runs[k]["p_bi_max"] for k in lin_full_keys],
-              [lin_runs[k]["d_s_vn"] for k in lin_full_keys],
-              "o", color=C["navy"], ms=6.6, zorder=6, label=r"3D linear $\Delta S_{\mathrm{vN}}$")
-    ax_a.plot([lin_runs[k]["p_bi_max"] for k in lin_full_keys],
-              [lin_runs[k]["d_s_lin"] for k in lin_full_keys],
-              "o", color=C["navy"], mfc="white", mew=1.5, ms=5.8, zorder=5, label=r"3D linear $\Delta S_{\mathrm{lin}}$")
+    ax_a.loglog([lin_runs[k]["p_bi_at_ion"] for k in lin_full_keys],
+                [lin_runs[k]["d_s_vn_ion"] for k in lin_full_keys],
+                "o", color=C["navy"], ms=6.6, zorder=6, label=r"3D linear (ion. peak)")
 
-    # Plot Kmax=0 controls (3D linear + 6D elliptical)
-    k0_pbi = [lin_runs["3D_I090_kmax0"]["p_bi_max"]] + [ellip_kmax0[k]["p_bi_max"] for k in ("000", "020", "030")]
-    k0_dsv = [lin_runs["3D_I090_kmax0"]["d_s_vn"]] + [ellip_kmax0[k]["d_s_vn"] for k in ("000", "020", "030")]
-    ax_a.plot(k0_pbi, k0_dsv, "D", color=C["green"], ms=6.0, zorder=7, label=r"Radial only ($K_{\max}=0$)")
+    # Plot Kmax=0 controls at ionization-peak checkpoint (3D linear + 6D elliptical)
+    k0_pbi = [lin_runs["3D_I090_kmax0"]["p_bi_at_ion"]] + [ellip_kmax0[k]["p_bi_at_ion"] for k in ("000", "020", "030")]
+    k0_dsv = [lin_runs["3D_I090_kmax0"]["d_s_vn_ion"]] + [ellip_kmax0[k]["d_s_vn_ion"] for k in ("000", "020", "030")]
+    ax_a.loglog(k0_pbi, k0_dsv, "D", color=C["green"], ms=5.8, zorder=7, label=r"$K_{\max}=0$ (ion. peak)")
 
-    # Plot 6D elliptical Full (112ch eps=0..0.50 + 293ch eps=0, 0.20)
-    e_pbi = [ellip_112[k]["p_bi_max"] for k in ("000", "010", "020", "030", "040", "050")] + \
-            [ellip_293[k]["p_bi_max"] for k in ("000", "020")]
-    e_dsv = [ellip_112[k]["d_s_vn"] for k in ("000", "010", "020", "030", "040", "050")] + \
-            [ellip_293[k]["d_s_vn"] for k in ("000", "020")]
-    ax_a.plot(e_pbi, e_dsv, "s", color=C["red"], ms=5.6, zorder=7, label=r"6D elliptical $\Delta S_{\mathrm{vN}}$")
+    # Plot 6D elliptical Full at ionization-peak checkpoint (112ch @ 5.22 T0 + 293ch @ 5.08 T0)
+    e_pbi = [ellip_112[k]["p_bi_at_ion"] for k in ("000", "010", "020", "030", "040", "045", "050")] + \
+            [ellip_293[k]["p_bi_at_ion"] for k in ("000", "020")]
+    e_dsv = [ellip_112[k]["d_s_vn_ion"] for k in ("000", "010", "020", "030", "040", "045", "050")] + \
+            [ellip_293[k]["d_s_vn_ion"] for k in ("000", "020")]
+    ax_a.loglog(e_pbi, e_dsv, "s", color=C["red"], ms=5.4, zorder=7, label=r"6D ellip. (ion. peak)")
 
-    ax_a.set_xlim(0.0, 0.245)
-    ax_a.set_ylim(0.0, 0.175)
-    ax_a.set_xticks([0.00, 0.06, 0.12, 0.18, 0.24])
-    ax_a.set_yticks([0.00, 0.04, 0.08, 0.12, 0.16])
-    ax_a.set_xlabel(r"Peak single-continuum $P_{\mathrm{BI}}^{\max}$", labelpad=3.5)
-    ax_a.set_ylabel(r"Driven entanglement gain $\Delta S$", labelpad=4.0)
-    ax_a.tick_params(top=True, right=True)
+    # Plot 6D elliptical Stark field-crest points (112ch @ 4.06 T0) standing clearly ABOVE ionization band!
+    c_pbi = [ellip_112[k]["p_bi_at_crest"] for k in ("000", "020", "030", "040", "045", "050")]
+    c_dsv = [ellip_112[k]["d_s_vn_crest"] for k in ("000", "020", "030", "040", "045", "050")]
+    ax_a.loglog(c_pbi, c_dsv, "^", color=C["orange"], mfc="white", mew=1.55, ms=6.4, zorder=8,
+                label=r"6D Stark crest ($4.06\,T_0$)")
+
+    ax_a.set_xlim(4.0e-4, 3.2e-1)
+    ax_a.set_ylim(1.0e-3, 2.6e-1)
+    ax_a.set_xlabel(r"Single-continuum $P_{\mathrm{BI}}(t)$", labelpad=3.5)
+    ax_a.set_ylabel(r"Entanglement gain $\Delta S_{\mathrm{vN}}(t)$ (nats)", labelpad=4.0)
+    ax_a.tick_params(top=True, right=True, which="both")
     ax_a.grid(True, which="major", ls=":", lw=0.6, color="#cbd5e1", alpha=0.75)
 
     leg_a = ax_a.legend(
