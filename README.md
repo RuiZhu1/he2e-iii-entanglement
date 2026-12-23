@@ -20,7 +20,7 @@
 | Module | What It Contains |
 | :--- | :--- |
 | [`paper/`](paper/) | PRL Main Text (`manuscript_prl.tex`), Supplemental Material (`supplemental_prl.tex`), verified bibliography (`refs_prl.bib`), compiled PDFs, and vector figures (`paper/figures/`). |
-| [`scripts/`](scripts/) | Unified figure & metrics generator (`make_paper3_entanglement_figures.py`), deterministic quality gate (`verify_prl_quality.py`), Layer 1 (`audit_layer1_independent_6d.py`) & Layer 2 (`audit_layer2_paper3_raw_to_latex.py`, 249/249 raw-to-LaTeX) zero-trust audits, and LineShine launchers. |
+| [`scripts/`](scripts/) | Unified figure & metrics generator (`make_paper3_entanglement_figures.py`), deterministic quality gate (`verify_prl_quality.py`), Layer 1 (`audit_layer1_independent_6d.py`), Layer 2 (`audit_layer2_paper3_raw_to_latex.py`, 295/295 raw-to-LaTeX), and RDM/Schmidt cross-verification (`audit_swarm_p3_numerics.py`) suites, and LineShine launchers. |
 | [`results/`](results/) | Archived static helium ground-state Schmidt spectra (`static_he_schmidt/`), Paper 1 linear 3D+3D entanglement summaries (`linear_3d_entanglement/`), and Paper 2 6D elliptical JSON/CSV datasets (`lineshine_real/`). |
 | [`src/`](src/) + [`include/`](include/) | Full 6D unitary velocity-gauge C++17 MPI+OpenMP two-electron TDSE solver (`qprop2e_ellip`) with exact $z$-parity RDM block-diagonalization and Schmidt eigensolver. |
 | [`formal/`](formal/) | Lean 4 machine-checked proofs of exact 3-mode Coulomb-blockade/core-relaxation RDM identities (`EntanglementModelProofs.lean`) and 6D symmetry/parity blocking (`EllipticalHHGProofs.lean`). |

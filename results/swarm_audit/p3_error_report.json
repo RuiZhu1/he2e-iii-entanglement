@@ -1,0 +1,284 @@
+{
+  "suite": "Paper III Deep Entanglement & 6D RDM Cross-Verification Suite",
+  "host_anti_oom": {
+    "min_required_mem_available_kb": 3670016,
+    "initial_mem_available_kb": 4957308,
+    "max_grid_elements_limit": 1000000,
+    "omp_threads": 6,
+    "final_mem_available_kb": 5034024,
+    "peak_rss_mib": 83.28
+  },
+  "tests": {
+    "test1_vee0_ellip_cap": {
+      "lmax1_cap_loss": 0.035759458485013496,
+      "lmax2_cap_loss": 0.025886974286482567,
+      "max_svn_cpp_lmax1": 2.553512956637856e-15,
+      "max_slin_cpp_lmax1": 5.88418203051333e-15,
+      "max_svn_py_lmax1": 9.992007221626405e-16,
+      "max_svn_cpp_lmax2": 2.775557561562887e-15,
+      "max_slin_cpp_lmax2": 6.106226635438361e-15,
+      "cpp_vs_py_norm_max_err": 7.70829629026526e-06,
+      "dE0_cpp_vs_py": 2.9409421564707827e-09
+    },
+    "test2_vee1_6d_rk4_and_ckpt_svd": {
+      "dE0": 1.5160384059242915e-09,
+      "final_norm_with_cap": 0.9958050236983338,
+      "max_err_svn_cpp_vs_rk4": 4.058355270016023e-06,
+      "max_err_slin_cpp_vs_rk4": 8.921568501740751e-07,
+      "max_err_norm_cpp_vs_rk4": 1.1246566711253791e-07,
+      "max_err_partition_cpp_vs_rk4": 1.160605064332021e-06,
+      "partition_sum_minus_norm_max": 2.886579864025407e-15,
+      "same_ckpt_cpp_vs_python_svd_svn_diff": 1.9789725413943415e-14,
+      "same_ckpt_cpp_vs_python_slin_diff": 2.5483087862099296e-15,
+      "same_ckpt_cpp_vs_python_norm_diff": 9.992007221626409e-16,
+      "same_ckpt_cpp_vs_python_part_diff": 1.1102230246251565e-15
+    },
+    "test3_conditional_rdm_invariance": {
+      "max_unit_trace_err": 6.661338147750939e-16,
+      "max_scale_entropy_err": 1.4432899320127035e-15,
+      "max_scale_lambda_err": 7.771561172376096e-16,
+      "local_unitary_entropy_err": 3.3306690738754696e-16,
+      "local_unitary_lambda_err": 2.220446049250313e-16
+    },
+    "test4_dt2_convergence": {
+      "svn_by_dt": {
+        "0.016": 0.06124884271049635,
+        "0.008": 0.06134525886277168,
+        "0.004": 0.06135900949475814,
+        "0.002": 0.06136185048679189,
+        "0.001": 0.06136253280367478
+      },
+      "slin_by_dt": {
+        "0.016": 0.01652792591172203,
+        "0.008": 0.01654354571237859,
+        "0.004": 0.01654564998523422,
+        "0.002": 0.01654607120173301,
+        "0.001": 0.01654617158200067
+      },
+      "err_vs_0001": {
+        "0.016": 0.00011369009317842987,
+        "0.008": 1.7273940903096696e-05,
+        "0.004": 3.5233089166336606e-06
+      },
+      "richardson_order_svn_008_004_002": 2.2750312359326315,
+      "richardson_order_svn_004_002_001": 2.0578809670181877,
+      "richardson_order_slin_004_002_001": 2.069086248887283
+    },
+    "test5_lg_vs_vg_gauge_equivalence": {
+      "python_exact_same_E_lmax_convergence": {
+        "1": {
+          "Nr": 9,
+          "dr": 0.44,
+          "dsvn_vg_crest_A0": 0.00075047303333068,
+          "dsvn_lg_crest_A0": 0.0007635843638136436,
+          "crest_abs_diff": 1.311133048296359e-05,
+          "crest_rel_diff": 0.017170768685571818,
+          "end_abs_diff": 0.00037645969144867175
+        },
+        "2": {
+          "Nr": 15,
+          "dr": 0.25,
+          "dsvn_vg_crest_A0": 0.004244486744381035,
+          "dsvn_lg_crest_A0": 0.004231973660566907,
+          "crest_abs_diff": 1.2513083814127968e-05,
+          "crest_rel_diff": 0.0029567962416032004,
+          "end_abs_diff": 7.393920711658286e-05
+        }
+      },
+      "cpp_6d_lmax3_mid_A0_dsvn_vg": 0.00045628770893673537,
+      "cpp_6d_lmax3_mid_A0_dsvn_lg": 0.00045398560069994515,
+      "cpp_6d_lmax3_mid_A0_rel_diff": 0.005070883819312514,
+      "cpp_6d_lmax3_end_A0_abs_diff": 9.783729880002978e-07
+    },
+    "test6_exchange_and_shell_degeneracies": {
+      "singlet_M_minus_MT_rel": 1.3071563074238995e-14,
+      "singlet_rho1_vs_rho2_max_eval_diff": 2.220446049250313e-16,
+      "spin_orbital_2fold_pair_max_diff": 1.7952302488599585e-16,
+      "spin_orbital_offset_err": 6.661338147750939e-16,
+      "static_2p_3fold_spread": 1.5178830414797062e-18,
+      "static_3d_5fold_spread": 2.0328790734103208e-20,
+      "triplet_M_plus_MT_rel": 1.4907371238705432e-14,
+      "triplet_spatial_2fold_pair_max_diff": 3.164135620181696e-15
+    },
+    "test7_distributed_rdm_and_transpose": {
+      "mpi_4rank_vs_1rank_max_diff": 9.992007221626409e-16,
+      "sym_1trans_vs_two_trans_max_diff": 8.881784197001252e-16
+    }
+  },
+  "gates": [
+    {
+      "name": "Test 1a: V_ee=0 (lmax=1, CAP loss >2%) C++ max S_vN < 1e-13",
+      "passed": true,
+      "value": 2.553512956637856e-15,
+      "requirement": "< 1e-13"
+    },
+    {
+      "name": "Test 1b: V_ee=0 (lmax=1, CAP loss >2%) C++ max S_lin < 1e-13",
+      "passed": true,
+      "value": 5.88418203051333e-15,
+      "requirement": "< 1e-13"
+    },
+    {
+      "name": "Test 1c: V_ee=0 (lmax=1, CAP) Python RK4 max S_vN < 1e-13",
+      "passed": true,
+      "value": 9.992007221626405e-16,
+      "requirement": "< 1e-13"
+    },
+    {
+      "name": "Test 1d: V_ee=0 (lmax=2, Lmax=4, CAP >2%) C++ max S_vN < 1e-13",
+      "passed": true,
+      "value": 2.775557561562887e-15,
+      "requirement": "< 1e-13"
+    },
+    {
+      "name": "Test 1e: V_ee=0 C++ vs Python CAP norm trajectory match",
+      "passed": true,
+      "value": 7.70829629026526e-06,
+      "requirement": "< 1e-5"
+    },
+    {
+      "name": "Test 2a: V_ee=1 6D E0 match (C++ imag-time vs Python Lanczos)",
+      "passed": true,
+      "value": 1.5160384059242915e-09,
+      "requirement": "< 1e-8"
+    },
+    {
+      "name": "Test 2b: V_ee=1 6D+CAP S_vN(t) match (C++ Strang vs Python RK4)",
+      "passed": true,
+      "value": 4.058355270016023e-06,
+      "requirement": "< 5e-6"
+    },
+    {
+      "name": "Test 2c: V_ee=1 6D+CAP S_lin(t) match (C++ Strang vs Python RK4)",
+      "passed": true,
+      "value": 8.921568501740751e-07,
+      "requirement": "< 2e-6"
+    },
+    {
+      "name": "Test 2d: V_ee=1 6D+CAP (P_BB, P_BI, P_II) match (C++ vs Python)",
+      "passed": true,
+      "value": 1.160605064332021e-06,
+      "requirement": "< 5e-6"
+    },
+    {
+      "name": "Test 2e: Box partition P_BB + P_BI + P_II == N(t) exact",
+      "passed": true,
+      "value": 2.886579864025407e-15,
+      "requirement": "< 1e-14"
+    },
+    {
+      "name": "Test 2f: C++ RDM S_vN vs exact Python full-matrix SVD on same ckpt",
+      "passed": true,
+      "value": 1.9789725413943415e-14,
+      "requirement": "< 1e-12"
+    },
+    {
+      "name": "Test 2g: C++ RDM S_lin vs exact Python Tr(rho_1^2) on same ckpt",
+      "passed": true,
+      "value": 2.5483087862099296e-15,
+      "requirement": "< 1e-14"
+    },
+    {
+      "name": "Test 2h: C++ (P_BB,P_BI,P_II) vs Python ckpt reconstruction",
+      "passed": true,
+      "value": 1.1102230246251565e-15,
+      "requirement": "< 1e-14"
+    },
+    {
+      "name": "Test 3a: Conditional RDM unit trace Tr(rho_1) == 1 under CAP",
+      "passed": true,
+      "value": 6.661338147750939e-16,
+      "requirement": "< 1e-14"
+    },
+    {
+      "name": "Test 3b: Conditional RDM scale/phase invariance of S_vN & S_lin",
+      "passed": true,
+      "value": 1.4432899320127035e-15,
+      "requirement": "< 1e-14"
+    },
+    {
+      "name": "Test 3c: Local single-electron unitary (u1 x u2) invariance of S_vN",
+      "passed": true,
+      "value": 3.3306690738754696e-16,
+      "requirement": "< 1e-13"
+    },
+    {
+      "name": "Test 4a: Strang S_vN(T) observed order p (dt=0.004->0.002->0.001) ~ 2",
+      "passed": true,
+      "value": 2.0578809670181877,
+      "requirement": "in [1.92, 2.08]"
+    },
+    {
+      "name": "Test 4b: Strang S_lin(T) observed order p (dt=0.004->0.002->0.001) ~ 2",
+      "passed": true,
+      "value": 2.069086248887283,
+      "requirement": "in [1.92, 2.08]"
+    },
+    {
+      "name": "Test 5a: LG vs VG crest A(t)=0 error shrinks >3x on grid refinement (<3%)",
+      "passed": true,
+      "value": 0.0029567962416032004,
+      "requirement": "< 0.03 & <0.35x coarse"
+    },
+    {
+      "name": "Test 5b: C++ LG vs VG Delta S_vN at A(Tp/2)=0 Stark crest (<2%)",
+      "passed": true,
+      "value": 0.005070883819312514,
+      "requirement": "< 0.02"
+    },
+    {
+      "name": "Test 5c: C++ LG vs VG Delta S_vN at A(Tp)=0 post-pulse (<5e-5)",
+      "passed": true,
+      "value": 9.783729880002978e-07,
+      "requirement": "< 5e-5"
+    },
+    {
+      "name": "Test 6a: Singlet S=0 spatial symmetry ||M - M^T||/||M|| < 5e-14",
+      "passed": true,
+      "value": 1.3071563074238995e-14,
+      "requirement": "< 5e-14"
+    },
+    {
+      "name": "Test 6b: Singlet e1 vs e2 RDM spectrum degeneracy < 1e-14",
+      "passed": true,
+      "value": 2.220446049250313e-16,
+      "requirement": "< 1e-14"
+    },
+    {
+      "name": "Test 6c: Spin-orbital singlet 2-fold pair & +ln2 offset exact",
+      "passed": true,
+      "value": 6.661338147750939e-16,
+      "requirement": "< 1e-14"
+    },
+    {
+      "name": "Test 6d: Static He(1^1S) 3-fold 2p & 5-fold 3d shell degeneracy",
+      "passed": true,
+      "value": 1.5178830414797062e-18,
+      "requirement": "< 1e-14"
+    },
+    {
+      "name": "Test 6e: Triplet S=1 antisymmetry & 2-fold spatial Schmidt pairs",
+      "passed": true,
+      "value": 1.4907371238705432e-14,
+      "requirement": "< 5e-14"
+    },
+    {
+      "name": "Test 7a: Distributed 4-rank vs 1-rank RDM S_vN/S_lin/P_BI/P_II",
+      "passed": true,
+      "value": 9.992007221626409e-16,
+      "requirement": "< 1e-13"
+    },
+    {
+      "name": "Test 7b: sym_1trans vs two_trans RDM S_vN/S_lin/P_BI/P_II",
+      "passed": true,
+      "value": 8.881784197001252e-16,
+      "requirement": "< 1e-13"
+    }
+  ],
+  "elapsed_sec": 448.99,
+  "summary": {
+    "passed": 28,
+    "total": 28,
+    "all_passed": true
+  }
+}

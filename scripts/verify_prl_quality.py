@@ -145,6 +145,52 @@ def main():
     )
     check("SM Fig. S1 subpanel order ((a)->(b))", ok, msg)
 
+    # DATA AVAILABILITY integrity
+    da_ok = "The data that support the findings of this study are available from the authors upon reasonable request." in main_tex
+    check("Main Text Data Availability preserved verbatim", da_ok)
+
+    # APS PRL word-equivalent budget <= 3750 (checked under BOTH strict APS texcount+2col-fig rule AND regex rule)
+    eqs = re.findall(r"\\begin\{equation\}.*?\\end\{equation\}", main_prose, flags=re.S)
+    prose_no_eq = re.sub(r"\\begin\{equation\}.*?\\end\{equation\}", " ", main_prose, flags=re.S)
+    caps = []
+    for m_cap in re.finditer(r"\\caption\{", main_body):
+        idx = m_cap.end()
+        depth = 1
+        st_idx = idx
+        while idx < len(main_body) and depth > 0:
+            if main_body[idx] == "{" and main_body[idx - 1] != "\\":
+                depth += 1
+            elif main_body[idx] == "}" and main_body[idx - 1] != "\\":
+                depth -= 1
+            idx += 1
+        caps.append(main_body[st_idx:idx - 1])
+
+    # Strict APS official Length Guide: 2-col figure = int(300 / (0.5 * aspect) + 40), 2-col table = 26 + 13*rows, 1-col eq = 16*rows
+    figs_strict = int(300 / (0.5 * 10.0 / 8.35) + 40) + 2 * int(300 / (0.5 * 10.0 / 4.95) + 40)  # 541 + 337 + 337 = 1215
+    figs_1x = int(300 / (10.0 / 8.35) + 40) + 2 * int(300 / (10.0 / 4.95) + 40)  # 290 + 188 + 188 = 666
+    table_words = 26 + 13 * 17  # 247 (1 header + 16 data rows)
+    eq_words = len(eqs) * 16    # 48
+    if shutil.which("texcount"):
+        import tempfile as _tf
+        with _tf.NamedTemporaryFile("w", suffix=".tex", delete=False) as tf:
+            tf.write("\\documentclass{article}\\begin{document}\n" + prose_no_eq + "\n\n" + "\n\n".join(caps) + "\n\\end{document}\n")
+            tf_path = tf.name
+        try:
+            tc_out = subprocess.check_output(["texcount", "-sum", tf_path], text=True)
+            tc_words = int(re.search(r"Sum count:\s*(\d+)", tc_out).group(1))
+        finally:
+            os.unlink(tf_path)
+        total_aps_strict = tc_words + figs_strict + table_words + eq_words
+        check("APS PRL strict word-equivalent budget (<= 3750)", total_aps_strict <= 3750,
+              f"{total_aps_strict} / 3750 (texcount_body+caps={tc_words}, 2col_figs={figs_strict}, tab={table_words}, eqs={eq_words})")
+
+    clean_p = re.sub(r"\\[a-zA-Z]+\*?(\[[^\]]*\])?(\{[^}]*\})?", " ", prose_no_eq)
+    p2_prose = len(re.findall(r"[A-Za-z0-9\-']+", clean_p))
+    p2_caps = sum(len(re.findall(r"[A-Za-z0-9\-']+", re.sub(r"\\[a-zA-Z]+\*?(\[[^\]]*\])?(\{[^}]*\})?", " ", c))) for c in caps)
+    total_p2_rule = p2_prose + p2_caps + figs_1x + table_words + eq_words
+    check("Trilogy regex PRL word-equivalent budget (<= 3750)", total_p2_rule <= 3750,
+          f"{total_p2_rule} / 3750 (prose={p2_prose}, caps={p2_caps}, figs={figs_1x}, tab={table_words}, eqs={eq_words})")
+
     # Logs
     check_log(main_log, "Main Text log")
     check_log(sm_log, "SM log")

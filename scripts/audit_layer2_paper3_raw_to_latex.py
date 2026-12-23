@@ -257,7 +257,11 @@ def main():
     verify("6D 112ch DER med 100-140 drop (eps=0.50)", hm0 / hm50, 6.10e4, rel_tol=0.015)
     verify("6D 293ch DER int 95-155 drop (eps=0.20)", hi293_0 / hi293_20, 35.5, rel_tol=0.015)
     verify("6D 293ch DER retention (eps=0.20, %)", 100.0 * hi293_20 / hi293_0, 2.82, rel_tol=0.015)
-    print(f"  [INFO] Hann^2 cross-check: 112ch 95-155 drop={yi0/yi50:.4g}, 293ch drop={yi293_0/yi293_20:.4g}")
+    # Cross-check exact box-partition sum P_BB + P_BI + P_II == N(t) across 3D and 6D traces
+    for lbl_p, fp_p in [("3D I200", RES_LIN / "he3d_52ch_I200_full.csv"), ("6D eps020", RES_6D_112 / "he6d_vel_112ch_I090_full_eps020.csv")]:
+        dp = load_csv(fp_p)
+        part_err = float(np.max(np.abs((dp["p_bb"] + dp["p_bi"] + dp["p_ii"]) - dp["norm"])))
+        verify(f"Box partition P_BB+P_BI+P_II==N(t) ({lbl_p})", part_err, 0.0, abs_tol=1e-12)
 
     print("\n=== PART 4: Exact Analytical 3-Mode Model vs Numerical Matrix M @ M^T ===")
     max_slin_err = 0.0
@@ -349,10 +353,13 @@ def main():
     # 3. Cross-gauge Stark-crest proof at t=4.06 T0 (6D VG vs 6D LG vs V_ee=0) & sub-cycle reversibility
     lg45 = trace_stats(ROOT / "results" / "lineshine_real" / "6d_ellip_112ch_I090" / "he6d_112ch_I090_full_eps045.csv")
     lg00 = trace_stats(ROOT / "results" / "lineshine_real" / "6d_ellip_112ch_I090" / "he6d_112ch_I090_full_eps000.csv")
+    v0_6d_45 = trace_stats(RES_6D_112 / "he6d_vel_112ch_I090_vee0_eps045.csv")
     verify("Red-Line Cross-Gauge Stark 6D LG eps045 @4.06", lg45["dsvn_crest"], 0.00695, rel_tol=0.005)
     verify("Red-Line Cross-Gauge Stark VG vs LG diff (%)", 100.0 * abs(e45["dsvn_crest"] - lg45["dsvn_crest"]) / e45["dsvn_crest"], 0.6, abs_tol=0.15, rel_tol=0.25)
     verify("Red-Line 6D LG eps000 P_II^max", lg00["pii_max"], 7.32e-5, rel_tol=0.01)
-    verify("Red-Line 6D VG V_ee=0 at t=4.06 T0 (==0)", v0_6d["dsvn_crest"], 0.0, abs_tol=1e-5)
+    verify("Red-Line 6D VG V_ee=0 eps000 at t=4.06 T0", v0_6d["dsvn_crest"], 2.68e-6, rel_tol=0.02)
+    verify("Red-Line 6D VG V_ee=0 eps045 at t=4.06 T0", v0_6d_45["dsvn_crest"], 4.33e-5, rel_tol=0.02)
+    verify("Red-Line 6D Stark/V_ee=0 ratio @4.06 (>160)", 1.0 if (e45["dsvn_crest"] / v0_6d_45["dsvn_crest"]) > 160.0 else 0.0, 1.0)
     verify("Red-Line eps=0.45 P_BI at t=4.06 T0", e45["pbi_at_crest"], 8.3e-4, rel_tol=0.02)
     i464 = int(np.argmin(np.abs(e45["tv"] - 4.64)))
     verify("Red-Line eps=0.45 reversibility dS(4.06)/dS(4.64)", e45["dsvn_crest"] / e45["dsv_arr"][i464], 4.4, rel_tol=0.02)

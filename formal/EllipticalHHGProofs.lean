@@ -144,6 +144,20 @@ def Mat2.mul (M N : Mat2) : Mat2 :=
 def rotMat (cs sn : Int) : Mat2 :=
   { a := cs, b := -sn, c := sn, d := cs }
 
+/-- Theorem 5a' [SM Eq. (S8)]: Universal polynomial SO(2) product identity
+    R(-theta) R(+theta) = (cos^2 + sin^2) I_2 (hypothesis-free in Z[cs, sn], hence valid for all real theta),
+    plus scaled Pythagorean witness (cs=3, sn=4, R2=25) at interior elliptical angles. -/
+theorem rot_product_universal (cs sn : Int) :
+    Mat2.mul (rotMat cs (-sn)) (rotMat cs sn) =
+      { a := cs * cs + sn * sn, b := 0, c := 0, d := cs * cs + sn * sn } := by
+  simp only [Mat2.mul, rotMat]
+  congr 1 <;> grind
+
+theorem witness_rot_interior_angle :
+    ∃ (cs sn R2 : Int), cs > 0 ∧ sn > 0 ∧ cs * cs + sn * sn = R2 ∧
+      Mat2.mul (rotMat cs (-sn)) (rotMat cs sn) = { a := R2, b := 0, c := 0, d := R2 } := by
+  exact ⟨3, 4, 25, by decide, by decide, by decide, by decide⟩
+
 /-- Theorem 5a [SM Eq. (S8)]: Exact SO(2) unitarity R(-theta) R(+theta) = I
     whenever cos^2 + sin^2 = 1. -/
 theorem rot_unitarity (cs sn : Int) (hunit : cs * cs + sn * sn = 1) :

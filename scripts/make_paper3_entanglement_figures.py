@@ -165,12 +165,12 @@ def extract_trace_metrics(path: Path) -> dict:
 
 
 def hhg_der_yields_6d(path: Path) -> Tuple[float, float]:
-    """Compute integrated (95-155 eV) and median (100-140 eV) DER yields from 6D Hann^2 spectrum."""
+    """Compute integrated (95-155 eV) and median (100-140 eV) DER yields from 6D Hann spectrum (matching Paper II)."""
     d = load_csv(path)
     t = d["t"]
     dt = float(t[1] - t[0])
-    w = np.hanning(len(t)) ** 2
-    nfft = 1 << (len(t) * 4 - 1).bit_length()
+    w = np.hanning(len(t))
+    nfft = 1 << (len(t) - 1).bit_length()
     ax = (d["acc_x"] - float(np.mean(d["acc_x"]))) * w
     ay = (d["acc_y"] - float(np.mean(d["acc_y"]))) * w
     S0 = np.abs(np.fft.rfft(ax, n=nfft)) ** 2 + np.abs(np.fft.rfft(ay, n=nfft)) ** 2
@@ -242,10 +242,10 @@ def make_fig1(lin_runs: dict, static_gs: list, schmidt_full: np.ndarray, schmidt
 
     leg_a = ax_a.legend(
         [h1, h2, h3, h4],
-        [r"$S_{\mathrm{vN}}$ (bits, left)", r"Hylleraas $S_{\mathrm{vN}}$",
+        [r"$S_{\mathrm{vN}}$ (left)", r"Hylleraas $S_{\mathrm{vN}}$",
          r"$S_{\mathrm{lin}}$ (right)", r"Hylleraas $S_{\mathrm{lin}}$"],
-        loc="lower left", bbox_to_anchor=(0.0, 1.055, 1.07, 0.24), mode="expand",
-        ncol=2, fontsize=9.0, handlelength=1.40, handletextpad=0.25,
+        loc="lower left", bbox_to_anchor=(0.0, 1.055, 1.0, 0.24), mode="expand",
+        ncol=2, fontsize=9.0, handlelength=1.35, handletextpad=0.25,
         columnspacing=0.35, borderpad=0.24, labelspacing=0.18, **LEGEND_STYLE,
     )
     leg_a.get_frame().set_linewidth(0.85)
@@ -440,9 +440,9 @@ def make_fig2(ellip_112: dict, ellip_293: dict, der_112: dict, der_293: dict) ->
         [h_der, h_pii, h_ion, h_sv_c, h_sv_i, h_293],
         [r"DER ($95$–$155\,\mathrm{eV}$)", r"Peak $P_{\mathrm{II}}$", r"Ionization $1-N$",
          r"Crest $\Delta S_{\mathrm{vN}}$ (right)", r"Ion. $\Delta S_{\mathrm{vN}}$ (right)", r"293-ch ($\varepsilon=0.20$)"],
-        loc="lower left", bbox_to_anchor=(0.0, 1.038, 1.12, 0.30), mode="expand",
-        ncol=2, fontsize=9.0, handlelength=1.35, handletextpad=0.25,
-        columnspacing=0.35, borderpad=0.24, labelspacing=0.16, **LEGEND_STYLE,
+        loc="lower left", bbox_to_anchor=(0.0, 1.038, 1.0, 0.30), mode="expand",
+        ncol=2, fontsize=8.8, handlelength=1.25, handletextpad=0.22,
+        columnspacing=0.30, borderpad=0.22, labelspacing=0.16, **LEGEND_STYLE,
     )
     leg_b.get_frame().set_linewidth(0.85)
 
@@ -550,12 +550,12 @@ def make_fig3(lin_runs: dict, ellip_112: dict, ellip_293: dict, ellip_kmax0: dic
 
     leg_b = ax_b.legend(
         [h1, h2, h3, h4, h5, h6],
-        [r"1D post-pulse $S_{\mathrm{lin}}$", r"1D static $S_{\mathrm{lin}}(0)$",
+        [r"1D post $S_{\mathrm{lin}}$", r"1D static $S_{\mathrm{lin}}(0)$",
          r"3D peak $S_{\mathrm{lin}}$", r"3D static $S_{\mathrm{lin}}(0)$",
          r"1D $N(T_p)$ (right)", r"3D $N(T_p)$ (right)"],
-        loc="lower left", bbox_to_anchor=(0.0, 1.038, 1.12, 0.30), mode="expand",
-        ncol=2, fontsize=9.0, handlelength=1.35, handletextpad=0.25,
-        columnspacing=0.35, borderpad=0.24, labelspacing=0.16, **LEGEND_STYLE,
+        loc="lower left", bbox_to_anchor=(0.0, 1.038, 1.0, 0.30), mode="expand",
+        ncol=2, fontsize=8.8, handlelength=1.25, handletextpad=0.22,
+        columnspacing=0.30, borderpad=0.22, labelspacing=0.16, **LEGEND_STYLE,
     )
     leg_b.get_frame().set_linewidth(0.85)
 
