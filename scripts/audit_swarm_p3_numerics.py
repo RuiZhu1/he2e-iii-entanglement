@@ -8,8 +8,8 @@ S_lin = 1 - Tr(rho_1^2), and spatial bound/continuum partition (P_BB, P_BI, P_II
 independent uncoupled-basis full-6D Python RK4 + full-matrix SVD reference solvers.
 
 Strict Anti-OOM Protocol:
-  - Caps OpenBLAS/MKL/OMP thread pools before importing NumPy/SciPy to prevent virtual
-    address-space bloat under `prlimit --as=1610612736` (1.50 GiB @mem-guard ceiling).
+  - Caps OpenBLAS/MKL/OMP thread pools (`--threads 4`, `OMP_NUM_THREADS <= 4`) before importing
+    NumPy/SciPy to prevent virtual address-space bloat under `prlimit --as=1610612736` (1.50 GiB).
   - Verifies `/proc/meminfo` MemAvailable >= 3,670,016 kB (3.50 GiB) before EVERY simulation.
   - Restricts all grids to N_chan * Nr^2 <= 2.0e5 (far below the 1.0e6 ceiling; peak RSS < 100 MiB).
 
@@ -25,7 +25,7 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 os.environ.setdefault("MKL_NUM_THREADS", "1")
 os.environ.setdefault("NUMEXPR_NUM_THREADS", "1")
 os.environ.setdefault("VECLIB_MAXIMUM_THREADS", "1")
-os.environ.setdefault("OMP_NUM_THREADS", "6")
+os.environ.setdefault("OMP_NUM_THREADS", "4")
 os.environ.setdefault("MALLOC_ARENA_MAX", "2")
 
 import csv
@@ -51,7 +51,7 @@ OUT_JSON = OUT_DIR / "p3_error_report.json"
 
 MIN_MEM_AVAILABLE_KB = 3_670_016  # Tightened 3.50 GiB pre-flight floor per @mem-guard #8
 MAX_GRID_ELEMENTS = 1_000_000
-CPP_THREADS = min(6, max(1, int(os.environ.get("OMP_NUM_THREADS", "6"))))
+CPP_THREADS = min(4, max(1, int(os.environ.get("OMP_NUM_THREADS", "4"))))
 
 
 def check_mem_available_kb() -> int:

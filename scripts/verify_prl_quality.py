@@ -184,9 +184,23 @@ def main():
         check("APS PRL strict word-equivalent budget (<= 3750)", total_aps_strict <= 3750,
               f"{total_aps_strict} / 3750 (texcount_body+caps={tc_words}, 2col_figs={figs_strict}, tab={table_words}, eqs={eq_words})")
 
-    clean_p = re.sub(r"\\[a-zA-Z]+\*?(\[[^\]]*\])?(\{[^}]*\})?", " ", prose_no_eq)
+    def strip_latex_preserving_formatting(txt: str) -> str:
+        # Remove non-word reference/citation/graphics arguments first
+        s = re.sub(r"\\(?:cite|nocite|ref|eqref|label|bibliography|bibliographystyle)\*?(\[[^\]]*\])?\{[^}]*\}", " ", txt)
+        s = re.sub(r"\\includegraphics\*?(\[[^\]]*\])?\{[^}]*\}", " ", s)
+        # Iteratively unwrap text-formatting macros (\emph{...}, \textbf{...}, \textit{...}, \textrm{...}, \text{...})
+        for _ in range(4):
+            s_new = re.sub(r"\\(?:emph|textbf|textit|textrm|texttt|textsc|text)\{([^{}]*)\}", r" \1 ", s)
+            if s_new == s:
+                break
+            s = s_new
+        # Strip remaining macro tokens while keeping remaining brace text
+        s = re.sub(r"\\[a-zA-Z]+\*?(\[[^\]]*\])?", " ", s)
+        return s
+
+    clean_p = strip_latex_preserving_formatting(prose_no_eq)
     p2_prose = len(re.findall(r"[A-Za-z0-9\-']+", clean_p))
-    p2_caps = sum(len(re.findall(r"[A-Za-z0-9\-']+", re.sub(r"\\[a-zA-Z]+\*?(\[[^\]]*\])?(\{[^}]*\})?", " ", c))) for c in caps)
+    p2_caps = sum(len(re.findall(r"[A-Za-z0-9\-']+", strip_latex_preserving_formatting(c))) for c in caps)
     total_p2_rule = p2_prose + p2_caps + figs_1x + table_words + eq_words
     check("Trilogy regex PRL word-equivalent budget (<= 3750)", total_p2_rule <= 3750,
           f"{total_p2_rule} / 3750 (prose={p2_prose}, caps={p2_caps}, figs={figs_1x}, tab={table_words}, eqs={eq_words})")
@@ -202,10 +216,24 @@ def main():
         if ok_f and shutil.which("pdftotext"):
             out = subprocess.check_output(["pdftotext", "-bbox", p, "-"], text=True)
             ns = {"x": "http://www.w3.org/1999/xhtml"}
+            root_xml = ET.fromstring(out)
+            page_el = root_xml.find(".//x:page", ns)
+            page_w = float(page_el.attrib["width"]) if page_el is not None else 0.0
+            page_h = float(page_el.attrib["height"]) if page_el is not None else 0.0
             coords = {}
-            for w in ET.fromstring(out).findall(".//x:word", ns):
+            min_x, max_x = float("inf"), float("-inf")
+            min_y, max_y = float("inf"), float("-inf")
+            for w in root_xml.findall(".//x:word", ns):
+                x0, y0 = float(w.attrib["xMin"]), float(w.attrib["yMin"])
+                x1, y1 = float(w.attrib["xMax"]), float(w.attrib["yMax"])
+                min_x, max_x = min(min_x, x0), max(max_x, x1)
+                min_y, max_y = min(min_y, y0), max(max_y, y1)
                 if w.text in tags and w.text not in coords:
-                    coords[w.text] = (float(w.attrib["xMin"]), float(w.attrib["yMin"]))
+                    coords[w.text] = (x0, y0)
+            if page_w > 0.0 and min_x < float("inf"):
+                no_overhang = (min_x >= 0.0) and (max_x <= page_w) and (min_y >= 0.0) and (max_y <= page_h)
+                check(f"{lbl} zero text/legend page overhang", no_overhang,
+                      f"x=[{min_x:.2f}, {max_x:.2f}]/{page_w:.2f} pt, y=[{min_y:.2f}, {max_y:.2f}]/{page_h:.2f} pt")
             if len(coords) == len(tags):
                 dy = abs(coords["(a)"][1] - coords["(b)"][1])
                 if len(tags) == 4:

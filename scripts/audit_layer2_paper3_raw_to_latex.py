@@ -95,20 +95,22 @@ def trace_stats(path: Path) -> dict:
     }
 
 
-def der_yields_6d(path: Path):
+def der_hann(path: Path):
     d = load_csv(path)
     t = d["t"]
     dt = float(t[1] - t[0])
-    w = np.hanning(len(t)) ** 2
-    nfft = 1 << (len(t) * 4 - 1).bit_length()
-    ax = (d["acc_x"] - float(np.mean(d["acc_x"]))) * w
-    ay = (d["acc_y"] - float(np.mean(d["acc_y"]))) * w
-    S0 = np.abs(np.fft.rfft(ax, n=nfft)) ** 2 + np.abs(np.fft.rfft(ay, n=nfft)) ** 2
+    w = np.hanning(len(t))
+    nfft = 1 << (len(t) - 1).bit_length()
+    S0 = (
+        np.abs(np.fft.rfft((d["acc_x"] - d["acc_x"].mean()) * w, n=nfft)) ** 2
+        + np.abs(np.fft.rfft((d["acc_y"] - d["acc_y"].mean()) * w, n=nfft)) ** 2
+    )
     ev = 2.0 * math.pi * np.fft.rfftfreq(nfft, d=dt) * EV_PER_AU
-    m_int = (ev >= 95.0) & (ev <= 155.0)
-    m_med = (ev >= 100.0) & (ev <= 140.0)
-    m_v0 = (ev >= 125.0) & (ev <= 155.0)
-    return float(np.trapezoid(S0[m_int], ev[m_int])), float(np.median(S0[m_med])), float(np.median(S0[m_v0]))
+    return (
+        float(np.trapezoid(S0[(ev >= 95) & (ev <= 155)], ev[(ev >= 95) & (ev <= 155)])),
+        float(np.median(S0[(ev >= 100) & (ev <= 140)])),
+        float(np.median(S0[(ev >= 125) & (ev <= 155)])),
+    )
 
 
 def main():
@@ -230,23 +232,7 @@ def main():
     verify("6D 293ch P_II drop factor (eps=0.20)", g00["pii_max"] / g20["pii_max"], 5.5, rel_tol=0.008)
     verify("6D 293ch P_II retention (eps=0.20, %)", 100.0 * g20["pii_max"] / g00["pii_max"], 18.2, rel_tol=0.005)
 
-    # 6D DER yields (note: Paper 3 uses Hann^2 in fig2 & paper text cites Hann/Hann^2; verify both!)
-    yi0, ym0, yv0 = der_yields_6d(RES_6D_112 / "he6d_vel_112ch_I090_full_eps000.csv")
-    yi50, ym50, _ = der_yields_6d(RES_6D_112 / "he6d_vel_112ch_I090_full_eps050.csv")
-    _, _, yvv0 = der_yields_6d(RES_6D_112 / "he6d_vel_112ch_I090_vee0_eps000.csv")
-    yi293_0, _, _ = der_yields_6d(RES_6D_293 / "he6d_vel_293ch_I090_full_eps000.csv")
-    yi293_20, _, _ = der_yields_6d(RES_6D_293 / "he6d_vel_293ch_I090_full_eps020.csv")
-    # Also Hann (matching Paper 2 exact definition)
-    def der_hann(path):
-        d = load_csv(path)
-        t = d["t"]; dt = float(t[1] - t[0]); w = np.hanning(len(t))
-        nfft = 1 << (len(t) - 1).bit_length()
-        S0 = np.abs(np.fft.rfft((d["acc_x"] - d["acc_x"].mean()) * w, n=nfft))**2 + \
-             np.abs(np.fft.rfft((d["acc_y"] - d["acc_y"].mean()) * w, n=nfft))**2
-        ev = 2.0 * math.pi * np.fft.rfftfreq(nfft, d=dt) * EV_PER_AU
-        return (float(np.trapezoid(S0[(ev>=95)&(ev<=155)], ev[(ev>=95)&(ev<=155)])),
-                float(np.median(S0[(ev>=100)&(ev<=140)])),
-                float(np.median(S0[(ev>=125)&(ev<=155)])))
+    # 6D DER yields (Hann window matching Paper II & make_paper3_entanglement_figures.py)
     hi0, hm0, hv0 = der_hann(RES_6D_112 / "he6d_vel_112ch_I090_full_eps000.csv")
     hi50, hm50, _ = der_hann(RES_6D_112 / "he6d_vel_112ch_I090_full_eps050.csv")
     _, _, hvv0 = der_hann(RES_6D_112 / "he6d_vel_112ch_I090_vee0_eps000.csv")
@@ -257,6 +243,26 @@ def main():
     verify("6D 112ch DER med 100-140 drop (eps=0.50)", hm0 / hm50, 6.10e4, rel_tol=0.015)
     verify("6D 293ch DER int 95-155 drop (eps=0.20)", hi293_0 / hi293_20, 35.5, rel_tol=0.015)
     verify("6D 293ch DER retention (eps=0.20, %)", 100.0 * hi293_20 / hi293_0, 2.82, rel_tol=0.015)
+
+    # Raw peak electric-field amplitudes E_0 in SM Sec. S1.1 (cross-trilogy parity with Paper I & Paper II)
+    for fn_e, e0_raw, e0_sm in [
+        ("he3d_52ch_I090_full.csv", 0.160000, 0.1600),
+        ("he3d_52ch_I150_full.csv", 0.206741, 0.2067),
+        ("he3d_88ch_I150_full.csv", 0.206741, 0.2067),
+        ("he3d_52ch_I200_full.csv", 0.238724, 0.2387),
+    ]:
+        de = load_csv(RES_LIN / fn_e)
+        ez_pk = float(np.max(np.abs(de["ez"])))
+        verify(f"SM S1.1 raw max|ez| {fn_e}", ez_pk, e0_raw, rel_tol=1e-5)
+        verify(f"SM S1.1 4-dec E_0 {fn_e}", round(ez_pk, 4), e0_sm, abs_tol=1e-9)
+    for lbl_j, pj in [
+        ("6D 112ch", RES_6D_112 / "he6d_vel_112ch_I090_full_eps000.json"),
+        ("6D 293ch", RES_6D_293 / "he6d_vel_293ch_I090_full_eps000.json"),
+    ]:
+        j6 = json.loads(pj.read_text())
+        verify(f"SM S1.1 {lbl_j} E_0", float(j6["E0"]), 0.160141, rel_tol=1e-6)
+    e0_1d = math.sqrt(2.25e15 / 3.5094452e16)
+    verify("SM S1.1 1D+1D I=2.25 E_0 (0.2532 a.u.)", round(e0_1d, 4), 0.2532, abs_tol=1e-9)
     # Cross-check exact box-partition sum P_BB + P_BI + P_II == N(t) across 3D and 6D traces
     for lbl_p, fp_p in [("3D I200", RES_LIN / "he3d_52ch_I200_full.csv"), ("6D eps020", RES_6D_112 / "he6d_vel_112ch_I090_full_eps020.csv")]:
         dp = load_csv(fp_p)
