@@ -1,30 +1,38 @@
 /-
   Layer 3 Formal Verification (Lean 4 v4.35.0, 0 sorry, 0 custom axioms)
   ======================================================================
-  Machine-checked algebraic and symmetry theorems underlying:
-    "Cooperative Two-Electron Ellipticity Law and Resilient Six-Dimensional
-     Entanglement in High-Harmonic Generation from Helium" (PRL & Supplemental Material)
+  Machine-checked 6D symmetry, parity-blocking, velocity-gauge rotational covariance,
+  and companion two-electron ellipticity/Stokes theorems underlying:
+    - Paper III: "Laser Control and Physical Origin of Full-Dimensional Two-Electron
+      Entanglement in Strong-Field Helium" (PRL & Supplemental Material, Secs. S1.1–S1.2)
+    - Companion Paper II: "Cooperative Two-Electron Ellipticity Law and Circularly
+      Polarized Double-Electron Recombination in Six-Dimensional Helium"
+      (PRL Eq. (3) & Supplemental Material Eqs. (S2), (S3), (S7), (S12)–(S13))
 
   Verified with Lean 4 (pure Init kernel — zero external dependencies):
     1. Exact z-reflection parity conservation (-1)^(l1+l2+M_L) = +1 under
-       arbitrary xy-polarized elliptical dipole transitions [SM Eq. (S3)].
+       arbitrary xy-polarized elliptical dipole transitions
+       [Paper III SM Sec. S1.1; Paper II SM Eq. (S3)].
     2. Exact single-electron parity matching (l1+m1) ≡ (l2+m2) (mod 2), proving
-       exact 2-block diagonalization of the 6D reduced density matrix rho_1 [SM Eq. (S9)].
+       exact 2-block diagonalization of the 6D reduced density matrix rho_1
+       [Paper III SM Sec. S1.2, Eq. (S2)].
     3. Exact characterization of unnatural-parity channels: a z-parity-even state
        has unnatural parity iff (L + M_L) is odd (proving 2p^2 ^1P^e at L=1, M_L=0
-       is symmetry-allowed under elliptical polarization).
+       is symmetry-allowed under elliptical polarization) [Paper III SM Sec. S1.1].
     4. Exact singlet exchange involution and diagonal vanishing of unnatural-parity
-       equal-l radial amplitudes [SM Eq. (S2)].
+       equal-l radial amplitudes [Paper III SM Sec. S1.1, Eq. (S1); Paper II SM Eq. (S2)].
     5. Exact 2D SO(2) rotational covariance R(-theta) R(+theta) = I and dipole
-       projection identity for velocity-gauge radial advection [SM Eq. (S8)].
+       projection identity for 6D velocity-gauge radial advection [Paper II SM Eq. (S7)].
     6. Exact monochromatic Stokes identity S1^2 + S2^2 + S3^2 = S0^2, bin-averaged
        coherency polarization bound S1^2 + S2^2 + S3^2 <= S0^2, driver helicity
-       (1 + eps^2) S3 = 2 eps S0, and chirality mirror symmetry eps -> -eps [SM Eqs. (S16)-(S17)].
+       (1 + eps^2) S3 = 2 eps S0, and chirality mirror symmetry eps -> -eps
+       [Paper II SM Eqs. (S12)–(S13) & SM Table S1 Test 2].
     7. Exact one-body dipole selection rule: for uncorrelated product states (V_ee = 0)
        with two continuum electrons orthogonal to the bound state, cooperative DER
        transition amplitude vanishes identically.
     8. Exact cooperative ellipticity half-width narrowing: alpha_DER = 2 alpha_SER
-       implies 2 * (eps_half_DER)^2 = (eps_half_SER)^2 (the 1/sqrt(2) law) [PRL Eq. (3)].
+       implies 2 * (eps_half_DER)^2 = (eps_half_SER)^2 (the 1/sqrt(2) law)
+       [Paper II PRL Eq. (3)].
 -/
 
 namespace EllipticalHHG
@@ -47,7 +55,7 @@ theorem xy_dipole_preserves_single_zparity (l l' m m' : Int)
     (l' + m') % 2 = (l + m) % 2 := by
   rcases h with ⟨hl | hl, hm | hm⟩ <;> subst hl <;> subst hm <;> omega
 
-/-- Theorem 1b [SM Eq. (S3)]: Any two-electron xy-plane dipole transition
+/-- Theorem 1b [Paper III SM Sec. S1.1; Paper II SM Eq. (S3)]: Any two-electron xy-plane dipole transition
     (acting on electron 1 or electron 2) preserves total z-reflection parity
     (l1 + l2 + M_L) mod 2, where M_L = m1 + m2. -/
 theorem xy_dipole_preserves_total_zparity
@@ -66,7 +74,7 @@ theorem ground_state_zparity_even :
     isEvenInt ((0 : Int) + 0 + (0 + 0)) := by
   decide
 
-/-- Theorem 2 [SM Eq. (S9)]: For every 6D state with even total z-reflection parity,
+/-- Theorem 2 [Paper III SM Sec. S1.2, Eq. (S2)]: For every 6D state with even total z-reflection parity,
     the two electrons MUST have identical single-electron z-reflection parity
     (l1 + m1) mod 2 = (l2 + m2) mod 2, proving exact 2-block diagonalization of rho_1. -/
 theorem rdm_zparity_block_matching (l1 l2 m1 m2 : Int)
@@ -91,7 +99,7 @@ theorem witness_2p2_1Pe_allowed_unnatural :
   decide
 
 -- ============================================================================
--- 3. Singlet Exchange Involution & Diagonal Vanishing [SM Eq. (S2)]
+-- 3. Singlet Exchange Involution & Diagonal Vanishing [Paper III SM Sec. S1.1, Eq. (S1); Paper II SM Eq. (S2)]
 -- ============================================================================
 
 /-- Exchange sign (-1)^(l1 + l2 - L) as an Int in {-1, +1}. -/
@@ -123,7 +131,7 @@ theorem unnatural_equal_l_vanishes_on_diagonal (l L phi_diag : Int)
   omega
 
 -- ============================================================================
--- 4. Exact Rotational Covariance of Velocity-Gauge Radial Advection [SM Eq. (S8)]
+-- 4. Exact Rotational Covariance of Velocity-Gauge Radial Advection [Paper II SM Eq. (S7)]
 -- ============================================================================
 
 /-- 2x2 matrix over Int (polynomial identity over Int holds identically over R and C). -/
@@ -144,14 +152,28 @@ def Mat2.mul (M N : Mat2) : Mat2 :=
 def rotMat (cs sn : Int) : Mat2 :=
   { a := cs, b := -sn, c := sn, d := cs }
 
-/-- Theorem 5a [SM Eq. (S8)]: Exact SO(2) unitarity R(-theta) R(+theta) = I
+/-- Theorem 5a' [Paper II SM Eq. (S7)]: Universal polynomial SO(2) product identity
+    R(-theta) R(+theta) = (cos^2 + sin^2) I_2 (hypothesis-free in Z[cs, sn], hence valid for all real theta),
+    plus scaled Pythagorean witness (cs=3, sn=4, R2=25) at interior elliptical angles. -/
+theorem rot_product_universal (cs sn : Int) :
+    Mat2.mul (rotMat cs (-sn)) (rotMat cs sn) =
+      { a := cs * cs + sn * sn, b := 0, c := 0, d := cs * cs + sn * sn } := by
+  simp only [Mat2.mul, rotMat]
+  congr 1 <;> grind
+
+theorem witness_rot_interior_angle :
+    ∃ (cs sn R2 : Int), cs > 0 ∧ sn > 0 ∧ cs * cs + sn * sn = R2 ∧
+      Mat2.mul (rotMat cs (-sn)) (rotMat cs sn) = { a := R2, b := 0, c := 0, d := R2 } := by
+  exact ⟨3, 4, 25, by decide, by decide, by decide, by decide⟩
+
+/-- Theorem 5a [Paper II SM Eq. (S7)]: Exact SO(2) unitarity R(-theta) R(+theta) = I
     whenever cos^2 + sin^2 = 1. -/
 theorem rot_unitarity (cs sn : Int) (hunit : cs * cs + sn * sn = 1) :
     Mat2.mul (rotMat cs (-sn)) (rotMat cs sn) = { a := 1, b := 0, c := 0, d := 1 } := by
   simp only [Mat2.mul, rotMat]
   congr 1 <;> grind
 
-/-- Theorem 5b [SM Eq. (S8)]: Exact rotational covariance of the unit direction projection:
+/-- Theorem 5b [Paper II SM Eq. (S7)]: Exact rotational covariance of the unit direction projection:
     applying R(+theta) to x_hat = (1, 0) gives n_hat(theta) = (cos theta, sin theta),
     and the x-component of R(-theta) * (x, y) equals cos(theta)*x + sin(theta)*y. -/
 theorem rotational_covariance_dipole (cs sn x y : Int) :
@@ -161,7 +183,7 @@ theorem rotational_covariance_dipole (cs sn x y : Int) :
   grind
 
 -- ============================================================================
--- 5. Exact Stokes Identities, Coherency Bound & Chirality Symmetry [SM Eqs. (S16)-(S17)]
+-- 5. Exact Stokes Identities, Coherency Bound & Chirality Symmetry [Paper II SM Eqs. (S12)–(S13)]
 -- ============================================================================
 
 /-- Complex amplitude pair (Ax, Ay) represented by real and imaginary parts. -/
@@ -176,7 +198,7 @@ def stokesS1 (f : Field2D) : Int := f.xr * f.xr + f.xi * f.xi - (f.yr * f.yr + f
 def stokesS2 (f : Field2D) : Int := 2 * (f.xr * f.yr + f.xi * f.yi)
 def stokesS3 (f : Field2D) : Int := 2 * (f.xr * f.yi - f.xi * f.yr)
 
-/-- Theorem 6a [SM Eq. (S16)]: Exact Stokes polarization identity for any coherent mode:
+/-- Theorem 6a [Paper II SM Eq. (S13)]: Exact Stokes polarization identity for any coherent mode:
     S1^2 + S2^2 + S3^2 = S0^2 (degree of polarization P = 1). -/
 theorem stokes_monochromatic_identity (f : Field2D) :
     stokesS1 f * stokesS1 f + stokesS2 f * stokesS2 f + stokesS3 f * stokesS3 f
@@ -184,7 +206,7 @@ theorem stokes_monochromatic_identity (f : Field2D) :
   unfold stokesS0 stokesS1 stokesS2 stokesS3
   grind
 
-/-- Theorem 6b [SM Eq. (S17)]: For any 2x2 Hermitian positive-semidefinite coherency matrix
+/-- Theorem 6b [Paper II SM Eqs. (S12)–(S13)]: For any 2x2 Hermitian positive-semidefinite coherency matrix
     (Jxx*Jyy >= |Jxy|^2 = jxy_r^2 + jxy_i^2), the Stokes parameters satisfy
     S1^2 + S2^2 + S3^2 <= S0^2 (hence degree of polarization 0 <= P_q <= 1). -/
 theorem stokes_coherency_bound (Jxx Jyy jxy_r jxy_i : Int)
@@ -209,7 +231,7 @@ theorem elliptical_driver_helicity (eps : Int) :
   unfold stokesS0 stokesS3
   grind
 
-/-- Theorem 6d [SM Table S1 Test 2]: Exact chirality mirror symmetry (y -> -y) leaves
+/-- Theorem 6d [Paper II SM Table S1 Test 2]: Exact chirality mirror symmetry (y -> -y) leaves
     S0 and S1 invariant while flipping the signs of S2 and S3. -/
 theorem chirality_mirror_symmetry (f : Field2D) :
     let fm : Field2D := { xr := f.xr, xi := f.xi, yr := -f.yr, yi := -f.yi }
@@ -238,7 +260,7 @@ theorem one_body_dipole_der_vanishes
   simp
 
 -- ============================================================================
--- 7. Cooperative Two-Electron Half-Width Narrowing [PRL Eq. (3)]
+-- 7. Cooperative Two-Electron Half-Width Narrowing [Paper II PRL Eq. (3)]
 -- ============================================================================
 
 /-- Theorem 8: Under the zero-free-parameter cooperative law alpha_DER = 2 * alpha_SER,

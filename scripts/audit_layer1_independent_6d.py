@@ -19,10 +19,17 @@ Independent differences from C++ (qprop2e_ellip_core.cpp):
      (NO Strang splitting, NO Chebyshev polynomial, NO Thomas tridiagonal).
   6. 6D entanglement S_vN(t): direct full-matrix SVD (NO z-parity block shortcut).
 """
+import os
+
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+os.environ.setdefault("NUMEXPR_NUM_THREADS", "1")
+os.environ.setdefault("OMP_NUM_THREADS", "4")
+os.environ.setdefault("MALLOC_ARENA_MAX", "2")
+
 import csv
 import json
 import math
-import os
 import subprocess
 import tempfile
 import time

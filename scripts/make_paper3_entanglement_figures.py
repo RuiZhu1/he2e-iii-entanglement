@@ -165,12 +165,12 @@ def extract_trace_metrics(path: Path) -> dict:
 
 
 def hhg_der_yields_6d(path: Path) -> Tuple[float, float]:
-    """Compute integrated (95-155 eV) and median (100-140 eV) DER yields from 6D Hann^2 spectrum."""
+    """Compute integrated (95-155 eV) and median (100-140 eV) DER yields from 6D Hann spectrum (matching Paper II)."""
     d = load_csv(path)
     t = d["t"]
     dt = float(t[1] - t[0])
-    w = np.hanning(len(t)) ** 2
-    nfft = 1 << (len(t) * 4 - 1).bit_length()
+    w = np.hanning(len(t))
+    nfft = 1 << (len(t) - 1).bit_length()
     ax = (d["acc_x"] - float(np.mean(d["acc_x"]))) * w
     ay = (d["acc_y"] - float(np.mean(d["acc_y"]))) * w
     S0 = np.abs(np.fft.rfft(ax, n=nfft)) ** 2 + np.abs(np.fft.rfft(ay, n=nfft)) ** 2
@@ -242,10 +242,10 @@ def make_fig1(lin_runs: dict, static_gs: list, schmidt_full: np.ndarray, schmidt
 
     leg_a = ax_a.legend(
         [h1, h2, h3, h4],
-        [r"$S_{\mathrm{vN}}$ (bits, left)", r"Hylleraas $S_{\mathrm{vN}}$",
+        [r"$S_{\mathrm{vN}}$ (left)", r"Hylleraas $S_{\mathrm{vN}}$",
          r"$S_{\mathrm{lin}}$ (right)", r"Hylleraas $S_{\mathrm{lin}}$"],
-        loc="lower left", bbox_to_anchor=(0.0, 1.055, 1.07, 0.24), mode="expand",
-        ncol=2, fontsize=9.0, handlelength=1.40, handletextpad=0.25,
+        loc="lower left", bbox_to_anchor=(0.0, 1.055, 1.0, 0.24), mode="expand",
+        ncol=2, fontsize=9.0, handlelength=1.35, handletextpad=0.25,
         columnspacing=0.35, borderpad=0.24, labelspacing=0.18, **LEGEND_STYLE,
     )
     leg_a.get_frame().set_linewidth(0.85)
@@ -280,10 +280,10 @@ def make_fig1(lin_runs: dict, static_gs: list, schmidt_full: np.ndarray, schmidt
 
     # ---- (c) Real-time 3D+3D S_vN(t) intensity ladder & multipole controls ----
     series_c = [
-        ("3D_I200_52", C["red"], "-", 2.1, r"$I=2.00$ (Full)"),
-        ("3D_I150_52", C["blue"], "-", 1.95, r"$I=1.50$ (Full)"),
-        ("3D_I090_52", C["navy"], "-", 1.90, r"$I=0.90$ (Full)"),
-        ("3D_I090_kmax0", C["green"], "--", 1.75, r"$I=0.90$ ($K_{\max}=0$)"),
+        ("3D_I200_52", C["red"], "-", 2.1, r"$I_{15}=2.00$ (Full)"),
+        ("3D_I150_52", C["blue"], "-", 1.95, r"$I_{15}=1.50$ (Full)"),
+        ("3D_I090_52", C["navy"], "-", 1.90, r"$I_{15}=0.90$ (Full)"),
+        ("3D_I090_kmax0", C["green"], "--", 1.75, r"$I_{15}=0.90$ ($K_{\max}=0$)"),
         ("3D_I090_vee0", C["grey"], ":", 1.65, r"Uncorrelated ($V_{ee}=0$)"),
     ]
     for key, col, ls, lw, lbl in series_c:
@@ -440,9 +440,9 @@ def make_fig2(ellip_112: dict, ellip_293: dict, der_112: dict, der_293: dict) ->
         [h_der, h_pii, h_ion, h_sv_c, h_sv_i, h_293],
         [r"DER ($95$–$155\,\mathrm{eV}$)", r"Peak $P_{\mathrm{II}}$", r"Ionization $1-N$",
          r"Crest $\Delta S_{\mathrm{vN}}$ (right)", r"Ion. $\Delta S_{\mathrm{vN}}$ (right)", r"293-ch ($\varepsilon=0.20$)"],
-        loc="lower left", bbox_to_anchor=(0.0, 1.038, 1.12, 0.30), mode="expand",
-        ncol=2, fontsize=9.0, handlelength=1.35, handletextpad=0.25,
-        columnspacing=0.35, borderpad=0.24, labelspacing=0.16, **LEGEND_STYLE,
+        loc="lower left", bbox_to_anchor=(0.0, 1.038, 1.0, 0.30), mode="expand",
+        ncol=2, fontsize=8.8, handlelength=1.25, handletextpad=0.22,
+        columnspacing=0.30, borderpad=0.22, labelspacing=0.16, **LEGEND_STYLE,
     )
     leg_b.get_frame().set_linewidth(0.85)
 
@@ -526,7 +526,7 @@ def make_fig3(lin_runs: dict, ellip_112: dict, ellip_293: dict, ellip_kmax0: dic
                     label=r"1D ground-state $S_{\mathrm{lin}}$")
     # Overlay 3D ground-state & post-pulse S_lin at lambda_ee=1 (I=2.00) for direct dimensionality anchor!
     h3, = ax_b.plot([1.0], [lin_runs["3D_I200_52"]["s_lin_peak"]], "*", color=C["amber"], mec=C["black"], mew=0.6,
-                    ms=11.0, zorder=8, label=r"3D peak $S_{\mathrm{lin}}$ ($I=2.00$)")
+                    ms=11.0, zorder=8, label=r"3D peak $S_{\mathrm{lin}}$ ($I_{15}=2.00$)")
     h4, = ax_b.plot([1.0], [lin_runs["3D_I200_52"]["s_lin_0"]], "^", color=C["teal"], ms=6.8, zorder=7,
                     label=r"3D static $S_{\mathrm{lin}}(0)$")
 
@@ -542,7 +542,7 @@ def make_fig3(lin_runs: dict, ellip_112: dict, ellip_293: dict, ellip_kmax0: dic
     ax_br = ax_b.twinx()
     h5, = ax_br.plot(lams, fin_n, "D:", color=C["slate"], lw=1.7, ms=5.2, zorder=4, label=r"1D norm $N(T_p)$ (right)")
     h6, = ax_br.plot([1.0], [lin_runs["3D_I200_52"]["norm_end"]], "P", color=C["purple"], ms=6.8, zorder=7,
-                     label=r"3D $N(T_p)$ ($I=2.00$)")
+                     label=r"3D $N(T_p)$ ($I_{15}=2.00$)")
     ax_br.set_ylim(0.0, 1.12)
     ax_br.set_yticks([0.0, 0.25, 0.50, 0.75, 1.00])
     ax_br.set_ylabel(r"Surviving norm $N(T_p)$ (right)", color=C["slate"], labelpad=4.5)
@@ -550,12 +550,12 @@ def make_fig3(lin_runs: dict, ellip_112: dict, ellip_293: dict, ellip_kmax0: dic
 
     leg_b = ax_b.legend(
         [h1, h2, h3, h4, h5, h6],
-        [r"1D post-pulse $S_{\mathrm{lin}}$", r"1D static $S_{\mathrm{lin}}(0)$",
+        [r"1D post $S_{\mathrm{lin}}$", r"1D static $S_{\mathrm{lin}}(0)$",
          r"3D peak $S_{\mathrm{lin}}$", r"3D static $S_{\mathrm{lin}}(0)$",
          r"1D $N(T_p)$ (right)", r"3D $N(T_p)$ (right)"],
-        loc="lower left", bbox_to_anchor=(0.0, 1.038, 1.12, 0.30), mode="expand",
-        ncol=2, fontsize=9.0, handlelength=1.35, handletextpad=0.25,
-        columnspacing=0.35, borderpad=0.24, labelspacing=0.16, **LEGEND_STYLE,
+        loc="lower left", bbox_to_anchor=(0.0, 1.038, 1.0, 0.30), mode="expand",
+        ncol=2, fontsize=8.8, handlelength=1.25, handletextpad=0.22,
+        columnspacing=0.30, borderpad=0.22, labelspacing=0.16, **LEGEND_STYLE,
     )
     leg_b.get_frame().set_linewidth(0.85)
 
@@ -580,11 +580,11 @@ def make_figS1(lin_runs: dict, ellip_112: dict, ellip_vee0: dict) -> Path:
 
     # ---- (a) Multi-intensity angular & radial convergence of S_vN(t) ----
     for key, col, ls, lw, lbl in [
-        ("3D_I150_52", C["red"], "-", 2.0, r"$I=1.50$ (52-ch)"),
-        ("3D_I150_88", C["orange"], "--", 1.85, r"$I=1.50$ (88-ch)"),
-        ("3D_I090_52", C["navy"], "-", 1.9, r"$I=0.90$ (52-ch)"),
-        ("3D_I090_88", C["blue"], "--", 1.8, r"$I=0.90$ (88-ch)"),
-        ("3D_I090_dr128", C["teal"], "-.", 1.75, r"$I=0.90$ ($\Delta r=0.128$)"),
+        ("3D_I150_52", C["red"], "-", 2.0, r"$I_{15}=1.50$ (52-ch)"),
+        ("3D_I150_88", C["orange"], "--", 1.85, r"$I_{15}=1.50$ (88-ch)"),
+        ("3D_I090_52", C["navy"], "-", 1.9, r"$I_{15}=0.90$ (52-ch)"),
+        ("3D_I090_88", C["blue"], "--", 1.8, r"$I_{15}=0.90$ (88-ch)"),
+        ("3D_I090_dr128", C["teal"], "-.", 1.75, r"$I_{15}=0.90$ ($\Delta r=0.128$)"),
     ]:
         r = lin_runs[key]
         ax_a.plot(r["t_cyc"], r["s_vn"], ls=ls, color=col, lw=lw, label=lbl)
@@ -609,12 +609,12 @@ def make_figS1(lin_runs: dict, ellip_112: dict, ellip_vee0: dict) -> Path:
 
     # ---- (b) Surviving norm N(t) & CAP conditioning across 3D linear & 6D elliptical ----
     for r, col, ls, lw, lbl in [
-        (lin_runs["3D_I200_52"], C["red"], "-", 2.0, r"3D $I=2.00$ ($\varepsilon=0$)"),
-        (lin_runs["3D_I150_52"], C["blue"], "-", 1.9, r"3D $I=1.50$ ($\varepsilon=0$)"),
-        (lin_runs["3D_I150_88"], C["amber"], "--", 1.75, r"3D $I=1.50$ (88-ch)"),
-        (lin_runs["3D_I090_52"], C["navy"], "-", 1.9, r"3D $I=0.90$ ($\varepsilon=0$)"),
-        (ellip_112["020"], C["teal"], "-.", 1.75, r"6D $I=0.90$ ($\varepsilon=0.20$)"),
-        (ellip_112["045"], C["purple"], ":", 1.8, r"6D $I=0.90$ ($\varepsilon=0.45$)"),
+        (lin_runs["3D_I200_52"], C["red"], "-", 2.0, r"3D $I_{15}=2.00$ ($\varepsilon=0$)"),
+        (lin_runs["3D_I150_52"], C["blue"], "-", 1.9, r"3D $I_{15}=1.50$ ($\varepsilon=0$)"),
+        (lin_runs["3D_I150_88"], C["amber"], "--", 1.75, r"3D $I_{15}=1.50$ (88-ch)"),
+        (lin_runs["3D_I090_52"], C["navy"], "-", 1.9, r"3D $I_{15}=0.90$ ($\varepsilon=0$)"),
+        (ellip_112["020"], C["teal"], "-.", 1.75, r"6D $I_{15}=0.90$ ($\varepsilon=0.20$)"),
+        (ellip_112["045"], C["purple"], ":", 1.8, r"6D $I_{15}=0.90$ ($\varepsilon=0.45$)"),
     ]:
         ax_b.plot(r["t_cyc_full"], r["norm"], ls=ls, color=col, lw=lw, label=lbl)
 

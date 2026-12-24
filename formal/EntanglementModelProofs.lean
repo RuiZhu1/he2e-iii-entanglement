@@ -88,17 +88,33 @@ theorem threeMode_rho1_entries (a b c : Int) :
   simp only [threeModeM, Mat3.mul]
   congr 1 <;> grind
 
-/-- Theorem 2: Exact normalization & unit trace Tr(rho_1) = a^2 + 2*(b^2 + c^2).
-    Substituting a^2 = 1 - p1 and b^2 + c^2 = p1/2 gives Tr(rho_1) = 1. -/
-theorem threeMode_unit_trace (a b c p1 : Int)
-    (ha : a * a = 1 - p1)
-    (hbc : 2 * (b * b + c * c) = p1) :
+/-- Theorem 2a: Universal polynomial trace identity Tr(rho_1) = a^2 + 2*(b^2 + c^2)
+    (hypothesis-free in Z[a,b,c], hence valid over R and C). -/
+theorem threeMode_trace_abc (a b c : Int) :
     let rho := Mat3.mul (threeModeM a b c) (threeModeM a b c)
-    Mat3.tr rho = 1 := by
+    Mat3.tr rho = a * a + 2 * (b * b + c * c) := by
   dsimp only
   rw [threeMode_rho1_entries]
   unfold Mat3.tr
   grind
+
+/-- Theorem 2b: Exact homogeneous scaled normalization & unit trace:
+    for arbitrary scale U > 0 (clearing rational denominators so 0 < p1 < U is non-vacuous!),
+    a2 = U - p1 and 2*(b2 + c2) = p1 imply Tr(rho_1) = a2 + 2*(b2 + c2) = U. -/
+theorem threeMode_unit_trace_scaled (U p1 a2 b2 c2 : Int)
+    (ha2 : a2 = U - p1)
+    (hbc : 2 * (b2 + c2) = p1) :
+    a2 + 2 * (b2 + c2) = U := by
+  omega
+
+/-- Concrete non-vacuity witness for Theorems 2b & 4b at interior physical values
+    (p1/U = 20/100 = 0.20, s^2/U = 90/100 = 0.90 => a2=80, b2=9, c2=1, U > 0). -/
+theorem witness_threeMode_nontrivial :
+    ∃ (U p1 s2 a2 b2 c2 : Int),
+      U > 0 ∧ 0 < p1 ∧ p1 < U ∧ 0 < s2 ∧ s2 < U ∧
+      a2 = U - p1 ∧ 2 * U * b2 = s2 * p1 ∧ 2 * (b2 + c2) = p1 := by
+  exact ⟨100, 20, 90, 80, 9, 1, by decide, by decide, by decide, by decide, by decide,
+         by decide, by decide, by decide⟩
 
 /-- Theorem 3a: Exact determinant of M is det(M) = -a * c^2. -/
 theorem threeMode_det_M (a b c : Int) :
@@ -151,8 +167,12 @@ theorem threeMode_linear_entropy_exact (U p1 s2 a2 b2 c2 : Int)
 -- 4. Pure Coulomb-Blockade Limit (s = 1, c = 0) [SM Eq. (S6)]
 -- ============================================================================
 
-/-- Theorem 5a [SM Eq. (S6)]: When s = 1 (c = 0, no core relaxation), the active
-    2x2 block of rho_1 has determinant det_2x2 = (a^2 + b^2)*b^2 - (a*b)^2 = b^4 = p1^2 / 4. -/
+/-- Theorem 5a [SM Eq. (S6)]: Universal polynomial 2x2 determinant when c = 0 (s = 1):
+    det_2x2 = (a^2 + b^2)*b^2 - (a*b)^2 = b^4, and with 2*b^2 = p1 gives 4*det_2x2 = p1^2. -/
+theorem pure_blockade_det2x2_poly (a b : Int) :
+    (a * a + b * b) * (b * b) - (a * b) * (a * b) = (b * b) * (b * b) := by
+  grind
+
 theorem pure_blockade_det2x2 (a b p1 : Int) (hb : 2 * b * b = p1) :
     4 * ((a*a + b*b) * (b*b) - (a*b) * (a*b)) = p1 * p1 := by
   grind
@@ -219,5 +239,40 @@ theorem rdm_zparity_block_diagonalization (l1 l2 m1 m2 : Int)
     (hz : (l1 + l2 + m1 + m2) % 2 = 0) :
     (l1 + m1) % 2 = (l2 + m2) % 2 := by
   omega
+
+-- ============================================================================
+-- 7. Conditional Trace-Renormalized RDM under CAP Absorption & Stark Dressing
+-- ============================================================================
+
+/-- Theorem 9 [PRL Eq. (1)]: Under non-Hermitian single-body CAP absorption, an uncorrelated
+    product state |psi_tilde>^{otimes 2} with surviving 1e norm n1 = a^2 + b^2 > 0
+    (two-electron norm N = n1^2) has unnormalized RDM rho_tilde = M^2 satisfying
+    Tr(rho_tilde) = N and Tr(rho_tilde^2) = N^2, so the conditional trace-renormalized
+    RDM rho_1 = rho_tilde / N preserves exact zero linear entropy N^2 - Tr(rho_tilde^2) = 0. -/
+theorem conditional_cap_product_zero_entropy (a b n1 N : Int)
+    (hn1 : a * a + b * b = n1)
+    (hN : n1 * n1 = N) :
+    let m11 := a * a; let m12 := a * b; let m22 := b * b
+    let r11 := m11 * m11 + m12 * m12
+    let r12 := m11 * m12 + m12 * m22
+    let r22 := m12 * m12 + m22 * m22
+    (r11 + r22 = N) ∧ (N * N - (r11 * r11 + 2 * r12 * r12 + r22 * r22) = 0) := by
+  dsimp only
+  constructor <;> grind
+
+/-- Theorem 10 [PRL Fig. 2(a) & Sec. IV]: For a two-mode bound-state Stark-dressed
+    symmetric coefficient matrix M_Stark = [[a, d], [d, e]] (e.g. |1s> and field-polarized |2p>),
+    Tr(rho_1)^2 - Tr(rho_1^2) = 2 * (a*e - d^2)^2: uncorrelated Stark dressing
+    (a = u^2, d = u*v, e = v^2) gives zero entanglement identically, whereas correlated
+    Stark polarizability (a*e != d^2) generates strictly positive reversible entanglement. -/
+theorem correlated_stark_dressing_purity_gap (a d e : Int) :
+    let r11 := a * a + d * d
+    let r12 := a * d + d * e
+    let r22 := d * d + e * e
+    let tr1 := r11 + r22
+    let tr2 := r11 * r11 + 2 * r12 * r12 + r22 * r22
+    tr1 * tr1 - tr2 = 2 * (a * e - d * d) * (a * e - d * d) := by
+  dsimp only
+  grind
 
 end EntanglementModel
