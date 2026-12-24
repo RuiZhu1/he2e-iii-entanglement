@@ -34,10 +34,10 @@
 
 \maketitle
 
-\noindent This Supplemental Material details the unified 3D+3D length-gauge and 6D velocity-gauge two-electron time-dependent Schr\"odinger equation (TDSE) formulations, parity-blocked $z$-reflection reduced density matrix (RDM) decomposition, static helium Schmidt spectra benchmarked against Hylleraas theory, analytical derivation of the three-mode Coulomb-blockade and core-relaxation model, multi-intensity convergence tests, and absorbing-boundary conditional-entropy analysis supporting the Main Text. Atomic units ($\hbar=m_e=e=1$) are used throughout unless stated otherwise.
+\noindent This Supplemental Material provides the complete 3D+3D length-gauge and 6D velocity-gauge two-electron time-dependent Schr\"odinger equation (TDSE) formulations, the identical-fermion Slater-rank proof, dynamic full-rank singular-value truncation checks, exact radial-grid $\mathrm{He}/\mathrm{He}^+$ core overlaps, the three-mode characteristic cubic and dynamic Schmidt-spectrum confrontation, complete matched-timestamp gauge and angular convergence benchmarks, CAP-free giant-box versus CAP-active global-entropy controls, and matched-intensity dimensionality comparisons supporting the Main Text. Atomic units ($\hbar=m_e=e=1$) are used throughout unless stated otherwise.
 
 % =============================================================================
-\section{Unified 3D+3D Length-Gauge and 6D Velocity-Gauge Formulations}
+\section{Unified 3D+3D Length-Gauge and 6D Velocity-Gauge Formulations, Identical-Fermion Slater-Rank Rigor, and Subspace-SVD Verification}
 \label{sec:sm_formulation}
 % =============================================================================
 
@@ -48,108 +48,303 @@ For spin-singlet ($S=0$) helium ($Z=2$), the six-dimensional spatial wavefunctio
 \Psi(\bm{r}_1,\bm{r}_2,t)=\frac{1}{r_1 r_2}\sum_{\alpha}\phi_{\alpha}(r_1,r_2,t)\,\mathcal{Y}_{l_1 l_2}^{L M_L}(\hat{\bm{r}}_1,\hat{\bm{r}}_2),
 \label{eq:sm_psi}
 \end{equation}
-subject to exact singlet exchange symmetry $\phi_{l_1 l_2 L M_L}(r_1,r_2,t)=(-1)^{l_1+l_2-L}\phi_{l_2 l_1 L M_L}(r_2,r_1,t)$. The Coulomb interaction is expanded in Legendre multipoles $V_{ee}(\bm{r}_1,\bm{r}_2)=\sum_{k=0}^{K_{\max}}(r_<^k/r_>^{k+1})P_k(\hat{\bm{r}}_1\cdot\hat{\bm{r}}_2)$, enabling controlled switching between full correlation ($K_{\max}=2l_{\max}$), radial-only screening ($K_{\max}=0$), and uncorrelated evolution ($V_{ee}=0$).
+subject to exact singlet exchange symmetry $\phi_{l_1 l_2 L M_L}(r_1,r_2,t)=(-1)^{l_1+l_2-L}\phi_{l_2 l_1 L M_L}(r_2,r_1,t)$. The electron--electron Coulomb interaction is expanded in Legendre multipoles $V_{ee}(\bm{r}_1,\bm{r}_2)=\sum_{k=0}^{K_{\max}}(r_<^k/r_>^{k+1})P_k(\hat{\bm{r}}_1\cdot\hat{\bm{r}}_2)$, enabling controlled switching between full correlation ($K_{\max}=2l_{\max}$), radial-only monopole screening ($K_{\max}=0$), and uncorrelated evolution ($V_{ee}=0$).
 
-All simulations use an eight-cycle zero-area laser pulse at $\lambda=400\,\mathrm{nm}$ ($\omega=0.113908\,\mathrm{a.u.}$, $T_0=55.160\,\mathrm{a.u.}=1.334\,\mathrm{fs}$, envelope $f(t)=\sin^2(\pi t/T_p)$ with $T_p=8T_0$):
+Production simulations use an eight-cycle zero-area laser pulse at $\lambda=400\,\mathrm{nm}$ ($\omega=0.113908\,\mathrm{a.u.}$, $T_0=55.160\,\mathrm{a.u.}=1.334\,\mathrm{fs}$, envelope $f(t)=\sin^2(\pi t/T_p)$ with $T_p=8T_0$):
 \begin{enumerate}
-  \item \emph{Linearly polarized 3D+3D length-gauge (LG) campaign ($I=0.90, 1.50, 2.00\times 10^{15}\,\mathrm{W/cm^2}$):} Driven by $E_z(t)=E_0 f(t)\cos(\omega t)$ ($E_0=0.1600$, $0.2067$, and $0.2387\,\mathrm{a.u.}$; exact zero net area for $N_c=8$), polarization along $\hat{\bm{z}}$ conserves $M_L=0$ and natural parity $(-1)^{l_1+l_2-L}=+1$, yielding $52$ coupled channels at $(l_{\max},L_{\max},K_{\max})=(4,6,8)$ and $88$ channels at $(5,8,10)$ propagated via symmetric second-order Strang splitting~\cite{Strang1968SIAM} with fourth-order radial sweeps~\cite{Muller1999LP,Bauer2006CPC} ($\Delta r=0.16\,\mathrm{a.u.}$, $\Delta t=0.010\,\mathrm{a.u.}$; fine check $\Delta r=0.128\,\mathrm{a.u.}$, $\Delta t=0.008\,\mathrm{a.u.}$) and quartic complex absorbing potentials (CAP)~\cite{Manolopoulos2002JCP} ($N_r=512,576,640$; absorber widths $36,40,44\,\mathrm{a.u.}$; $V_{\max}=4.5,5.5,6.0\,\mathrm{a.u.}$).
-  \item \emph{Elliptically polarized 6D velocity-gauge (VG) campaign ($\varepsilon=0.00\text{--}0.50$, $I=0.90\times 10^{15}\,\mathrm{W/cm^2}$):} Driven by $\bm{A}(t)=-[E_0/(\omega\sqrt{1+\varepsilon^2})]f(t)[\sin(\omega t)\hat{\bm{x}}-\varepsilon\cos(\omega t)\hat{\bm{y}}]$ ($E_0=0.160141\,\mathrm{a.u.}$) with $\bm{E}(t)=-\partial_t\bm{A}(t)$, polarization in the $xy$ plane conserves $z$-reflection parity $(-1)^{l_1+l_2+M_L}=+1$, yielding $112$ channels at $(l_{\max},L_{\max},K_{\max})=(3,4,6)$ ($2.25\times 10^7$ grid elements, $N_r=448$, $\Delta r=0.16\,\mathrm{a.u.}$, $\Delta t=0.010\,\mathrm{a.u.}$) and $293$ channels at $(4,6,8)$ ($5.88\times 10^7$ elements, $\Delta t=0.005\,\mathrm{a.u.}$), with quartic CAP width $28.0\,\mathrm{a.u.}$ and $V_{\max}=6.0\,\mathrm{a.u.}$ The unitary velocity gauge $H_{\mathrm{int}}(t)=\bm{A}(t)\cdot(\bm{p}_1+\bm{p}_2)$ avoids length-gauge truncated angular-commutator artifacts in rotating fields~\cite{Cormier1996JPB}.
-  \item \emph{Collinear 1D+1D correlation-dial reference ($I=2.25\times 10^{15}\,\mathrm{W/cm^2}$):} Soft-core helium~\cite{Grobe1992PRL} on $x_1,x_2\in[-130,130]\,\mathrm{a.u.}$ ($E_0=0.2532\,\mathrm{a.u.}$, $N_x=1{,}041$, $\Delta x=0.25\,\mathrm{a.u.}$, $\Delta t=0.04\,\mathrm{a.u.}$, $a_n^2=0.50\,\mathrm{a.u.}^2$, $b_e^2=0.328\,\mathrm{a.u.}^2$, ground-state energy $E_{\mathrm{gs}}=-2.90359\,\mathrm{Ha}$, CAP width $55.0\,\mathrm{a.u.}$, $V_{\max}=5.0\,\mathrm{a.u.}$) with interaction scaled by $\lambda_{ee}\in\{0.00, 0.25, 0.50, 0.75, 1.00\}$.
+  \item \emph{Linearly polarized 3D+3D length-gauge (LG) campaign ($I=0.90, 1.50, 2.00\times 10^{15}\,\mathrm{W/cm^2}$):} Driven by $E_z(t)=E_0 f(t)\cos(\omega t)$ ($E_0=0.1600$, $0.206741$, and $0.238724\,\mathrm{a.u.}$; exact zero net area for $N_c=8$), polarization along $\hat{\bm{z}}$ conserves $M_L=0$ and natural parity $(-1)^{l_1+l_2-L}=+1$, yielding $52$ coupled channels at $(l_{\max},L_{\max},K_{\max})=(4,6,8)$ and $88$ channels at $(5,8,10)$ propagated via symmetric second-order Strang splitting~\cite{Strang1968SIAM} with fourth-order radial sweeps~\cite{Muller1999LP,Bauer2006CPC} ($\Delta r=0.16\,\mathrm{a.u.}$, $\Delta t=0.010\,\mathrm{a.u.}$; fine check $\Delta r=0.128\,\mathrm{a.u.}$, $\Delta t=0.008\,\mathrm{a.u.}$) and quartic complex absorbing potentials (CAP)~\cite{Manolopoulos2002JCP} ($N_r=512,576,640$; absorber widths $36,40,44\,\mathrm{a.u.}$; $V_{\max}=4.5,5.5,6.0\,\mathrm{a.u.}$).
+  \item \emph{Elliptically polarized 6D velocity-gauge (VG) campaign ($\varepsilon=0.00\text{--}0.50$, $I=0.90\times 10^{15}\,\mathrm{W/cm^2}$):} Driven by $\bm{A}(t)=-[E_0/(\omega\sqrt{1+\varepsilon^2})]f(t)[\sin(\omega t)\hat{\bm{x}}-\varepsilon\cos(\omega t)\hat{\bm{y}}]$ ($E_0=0.160141\,\mathrm{a.u.}$, differing by $0.09\%$ in amplitude from the $0.1600\,\mathrm{a.u.}$ rounded 3D LG value, plus the $O(1/N_c)$ envelope-derivative term in $\bm{E}(t)=-\partial_t\bm{A}(t)$), $xy$-plane polarization conserves $z$-reflection parity $(-1)^{l_1+l_2+M_L}=+1$, yielding $112$ channels at $(l_{\max},L_{\max},K_{\max})=(3,4,6)$ ($2.25\times 10^7$ grid elements, $N_r=448$, $\Delta r=0.16\,\mathrm{a.u.}$, $\Delta t=0.010\,\mathrm{a.u.}$) and $293$ channels at $(4,6,8)$ ($5.88\times 10^7$ elements, $\Delta t=0.005\,\mathrm{a.u.}$), with quartic CAP width $28.0\,\mathrm{a.u.}$ and $V_{\max}=6.0\,\mathrm{a.u.}$ The velocity gauge $H_{\mathrm{int}}(t)=\bm{A}(t)\cdot(\bm{p}_1+\bm{p}_2)$ suppresses length-gauge truncated angular-commutator artifacts in rotating fields~\cite{Cormier1996JPB}.
+  \item \emph{Collinear 1D+1D soft-core helium reference~\cite{Grobe1992PRL}:} Soft-core parameters $a_n^2=0.50\,\mathrm{a.u.}^2$, $b_e^2=0.328\,\mathrm{a.u.}^2$ ($E_{\mathrm{gs}}=-2.9036\,\mathrm{Ha}$), run both at matched intensities $I_{15}=0.90, 1.50, 2.00$ ($x_1,x_2\in[-130,130]\,\mathrm{a.u.}$, $N_x=1{,}041$, $\Delta x=0.25\,\mathrm{a.u.}$, $\Delta t=0.04\,\mathrm{a.u.}$, CAP width $55\,\mathrm{a.u.}$, $V_{\max}=5\,\mathrm{a.u.}$), as a continuous interaction dial $\lambda_{ee}\in\{0.00,0.25,0.50,0.75,1.00\}$ at $I_{15}=2.25$, and on a CAP-free giant box ($x_1,x_2\in[-240,240]\,\mathrm{a.u.}$, $N_x=1{,}601$, $\Delta x=0.30\,\mathrm{a.u.}$) at $I_{15}=1.30$ (Sec.~\ref{sec:sm_cap}).
 \end{enumerate}
 
-\subsection{Reduced density matrix, parity blocking, and spin-singlet offset}
+\subsection{Identical-fermion Slater-rank foundations and spin-singlet equivalence}
 
-Transforming $\phi_{l_1 l_2 L M_L}(r_1,r_2,t)$ into the uncoupled single-electron basis $\psi_{(l_1 m_1),(l_2 m_2)}(r_1,r_2,t)$ yields the normalized single-electron spatial RDM conditioned on surviving norm $N(t)=\langle\Psi(t)|\Psi(t)\rangle$,
+In first quantization, the normalized spatial single-electron reduced density matrix (RDM) conditioned on surviving norm $N(t)=\langle\Psi(t)|\Psi(t)\rangle$ is
 \begin{equation}
 \rho_1(\bm{r}_1,\bm{r}_1';t)=\frac{1}{N(t)}\int d^3r_2\,\Psi(\bm{r}_1,\bm{r}_2,t)\Psi^*(\bm{r}_1',\bm{r}_2,t).
 \label{eq:sm_rdm}
 \end{equation}
-Because $z$-reflection invariance enforces $(-1)^{l_1+l_2+m_1+m_2}=+1$, the single-electron parities satisfy $(-1)^{l_1+|m_1|}=(-1)^{l_2+|m_2|}$, so $\rho_1(t)$ block-diagonalizes into even and odd single-electron $z$-parity sectors (and further by $m_1$ under linear $z$ polarization). Whereas the linear entropy $S_{\mathrm{lin}}(t)=1-\mathrm{Tr}[\rho_1^2(t)]$ is evaluated at exact full rank directly from $\mathrm{Tr}[\rho_1^2(t)]$, time-resolved von Neumann entropies $S_{\mathrm{vN}}(t)=-\sum_k\lambda_k\ln\lambda_k$ (nats; base-2 bits $S_{\mathrm{vN}}^{(\mathrm{bits})}=S_{\mathrm{vN}}/\ln 2$) are computed via block-partitioned subspace iteration retaining $16$ leading modes per $|m_1|$ block in 3D+3D length gauge and $5n_{\mu}$ modes per even/odd $z$-parity sector in 6D velocity gauge (for $n_{\mu}$ active $(l,m)$ orbitals in that sector: $50/30$ [mean $40$] in 112 channels and $75/50$ in 293 channels) without tail renormalization, capturing $>99.98\%$ of $\mathrm{Tr}\,\rho_1(t)$ and agreeing with full-rank singular-value decomposition within $<0.6\%$. Real-space bound ($P_{\mathrm{BB}}: r_1,r_2\le R_c$), single-continuum ($P_{\mathrm{BI}}$), and double-continuum ($P_{\mathrm{II}}: r_1,r_2>R_c$) populations are evaluated at $R_c=10\,\mathrm{a.u.}$ directly from the box wavefunction, satisfying $P_{\mathrm{BB}}(t)+P_{\mathrm{BI}}(t)+P_{\mathrm{II}}(t)=N(t)$.
+Because electrons are indistinguishable fermions in $\bigwedge^2(\mathcal{H}_{\mathrm{spatial}}\otimes\mathbb{C}^2)$, a nonzero first-quantized partial-trace entropy does \emph{not} in general witness entanglement~\cite{Schliemann2001PRA,Eckert2002AnnPhys,Ghirardi2004PRA}: a single uncorrelated spin-triplet ($S=1$) Slater determinant $c_{a\uparrow}^\dagger c_{b\uparrow}^\dagger|0\rangle = \frac{1}{\sqrt{2}}(|a\rangle|b\rangle - |b\rangle|a\rangle)\otimes|\uparrow\uparrow\rangle$ has Slater rank $R_S=1$ and zero physical entanglement despite $S_{\mathrm{vN}}(\rho_1)=\ln 2$ and $S_{\mathrm{lin}}(\rho_1)=1/2$.
 
-For the full spin-orbital singlet state $|\Psi_{\mathrm{tot}}\rangle=|\Psi\rangle\otimes(|\uparrow\downarrow\rangle-|\downarrow\uparrow\rangle)/\sqrt{2}$, the spin-orbital single-electron RDM is $\rho_1^{(\mathrm{so})}=\rho_1\otimes\frac{1}{2}\mathbb{I}_2$, whose eigenvalues are $\{\lambda_k/2,\lambda_k/2\}$. Consequently,
+For a spin-singlet ($S=0$) two-electron state $|\Psi_{\mathrm{tot}}\rangle=|\Psi\rangle\otimes(|\uparrow\downarrow\rangle-|\downarrow\uparrow\rangle)/\sqrt{2}$, the spatial amplitude matrix $C_{ij}=C_{ji}$ is complex symmetric, and the second-quantized antisymmetric spin-orbital tensor is $W = C \otimes \frac{i\sigma_y}{\sqrt{2}}$ ($W^T=-W$). By Takagi factorization $C = U\,\mathrm{diag}(\sqrt{\lambda_0},\sqrt{\lambda_1},\dots)\,U^T$ ($U$ unitary, $\sum_k\lambda_k=1$), the total state assumes the exact Slater decomposition into doubly occupied Kramers pairs,
 \begin{equation}
-S_{\mathrm{vN}}^{(\mathrm{so})}=S_{\mathrm{vN}}+\ln 2 \quad (S_{\mathrm{vN}}^{(\mathrm{so,bits})}=S_{\mathrm{vN}}^{(\mathrm{bits})}+1), \qquad S_{\mathrm{lin}}^{(\mathrm{so})}=\frac{1}{2}+\frac{1}{2}S_{\mathrm{lin}},
+|\Psi_{\mathrm{tot}}\rangle = \sum_{k\ge 0} \sqrt{\lambda_k}\, c_{\psi_k\uparrow}^\dagger c_{\psi_k\downarrow}^\dagger |0\rangle, \qquad \rho_1^{(\mathrm{so})} = \rho_1 \otimes \frac{1}{2}\mathbb{I}_2.
+\label{eq:sm_takagi}
+\end{equation}
+Its spin-orbital eigenvalues are $\{\lambda_k/2, \lambda_k/2\}$, giving exact spin-singlet relations
+\begin{equation}
+S_{\mathrm{vN}}^{(\mathrm{so})}=S_{\mathrm{vN}}+\ln 2 \quad (S_{\mathrm{vN}}^{(\mathrm{so,bits})}=S_{\mathrm{vN}}^{(\mathrm{bits})}+1), \qquad \mathrm{Tr}[(\rho_1^{(\mathrm{so})})^2]=\frac{1}{2}\mathrm{Tr}[\rho_1^2], \qquad S_{\mathrm{lin}}^{(\mathrm{so})}=\frac{1}{2}+\frac{1}{2}S_{\mathrm{lin}},
 \label{eq:sm_spin_offset}
 \end{equation}
-so spatial entropies $(S_{\mathrm{vN}},S_{\mathrm{lin}})$ isolate pure dynamical and static Coulomb correlation cleanly above the trivial fermionic antisymmetrization baseline~\cite{Koscik2014FBS}.
+together with the arbitrary-dimension all-$2\times 2$-minors identity
+\begin{equation}
+2\bigl(1-\mathrm{Tr}[\rho_1^2]\bigr) = 2 S_{\mathrm{lin}} = \frac{1}{N^2}\sum_{i,j,k,l}\bigl|C_{ij}C_{kl} - C_{il}C_{kj}\bigr|^2.
+\label{eq:sm_minors}
+\end{equation}
+Equation~(\ref{eq:sm_minors}) proves unconditionally that $S_{\mathrm{lin}}\ge 0$, that $|\Psi_{\mathrm{tot}}\rangle$ is a single Slater determinant (Slater rank $R_S=1$, satisfying the Ghirardi--Marinatto criterion $\mathrm{Tr}[(\rho_1^{(\mathrm{so})})^2]=1/2$ and $S_{\mathrm{vN}}^{(\mathrm{so})}=\ln 2$~\cite{Ghirardi2004PRA}) \emph{if and only if} every $2\times 2$ minor vanishes, i.e., $C_{ij}=u_i u_j$ ($\mathrm{rank}(\rho_1)=1$, $S_{\mathrm{lin}}=S_{\mathrm{vN}}=0$), and that any $S_{\mathrm{lin}}>0$ strictly implies $\mathrm{Tr}[(\rho_1^{(\mathrm{so})})^2]<1/2$ and $R_S=\mathrm{rank}(\rho_1)\ge 2$. In any two-spatial-orbital ($K=2$, four-spin-orbital) subspace, the Schliemann--Eckert fermionic concurrence $\mathcal{C}_F=2|\mathrm{Pf}(W)|/N$~\cite{Schliemann2001PRA,Eckert2002AnnPhys} satisfies $\mathrm{Pf}(W)=-\det C$ and $\mathcal{C}_F^2 = 4|\mathrm{Pf}(W)|^2/N^2 = 2S_{\mathrm{lin}}$ identically (all identities in Eqs.~(\ref{eq:sm_spin_offset})--(\ref{eq:sm_minors}) and the four-spin-orbital Pfaffian concurrence equivalence are machine-checked over arbitrary finite dimensions in Lean~4).
+
+\subsection{Parity blocking, dynamic full-rank SVD verification, and $R_c$ sensitivity}
+
+Transforming $\phi_{l_1 l_2 L M_L}(r_1,r_2,t)$ into the uncoupled single-electron basis $\psi_{(l_1 m_1),(l_2 m_2)}(r_1,r_2,t)$ shows that $z$-reflection invariance $(-1)^{l_1+l_2+m_1+m_2}=+1$ enforces $(-1)^{l_1+|m_1|}=(-1)^{l_2+|m_2|}$, block-diagonalizing $\rho_1(t)$ strictly into even and odd single-electron $z$-parity sectors (and further by $m_1$ under linear $z$ polarization). While $S_{\mathrm{lin}}(t)=1-\mathrm{Tr}[\rho_1^2(t)]$ is evaluated at exact full rank directly from $\mathrm{Tr}[\rho_1^2(t)]$, time-resolved $S_{\mathrm{vN}}(t)$ is computed via block-partitioned simultaneous subspace iteration retaining $16$ modes per $|m_1|$ sector in 3D LG and $5n_\mu$ modes per $z$-parity sector in 6D VG ($50/30$ modes in 112 channels; $75/50$ in 293 channels) without tail renormalization.
+
+To verify subspace truncation under strong ionization directly against exact full-rank Hermitian singular-value decomposition (SVD), we benchmarked multi-hundred-point radial grids ($N_r=140$ in 3D LG 52ch at $I_{15}=0.90$ Full, $K_{\max}=0$, and $I_{15}=2.00$ Full; $N_r=100$ in 6D VG 112ch at $\varepsilon=0.20$; 3-cycle $400\,\mathrm{nm}$ pulses; full breakdown in Sec.~\ref{sec:sm_3mode}): across all ionized mid-pulse and post-pulse checkpoints, the retained subspace captures $99.99843\%\text{--}100.00000\%$ of $\mathrm{Tr}\,\rho_1(t)$ (worst-case discarded trace $\varepsilon_{\mathrm{tr}}=1.57\times 10^{-5}$ at the $I_{15}=2.00$ peak, Fannes--Audenaert tail bound $\le 3.02\times 10^{-4}\,\mathrm{nats}$), matching full-rank SVD to $0.016\%\text{--}0.113\%$ in $S_{\mathrm{vN}}$ ($0.04\%\text{--}0.48\%$ in $\Delta S_{\mathrm{vN}}$) at $I_{15}=0.90$ and $0.154\%\text{--}0.311\%$ in $S_{\mathrm{vN}}$ ($0.36\%\text{--}1.11\%$ mid-pulse in $\Delta S_{\mathrm{vN}}$) at $I_{15}=2.00$. Varying the real-space box partition $R_c\in\{8,10,12,15\}\,\mathrm{a.u.}$ shifts $P_{\mathrm{BI}}$ smoothly with the outgoing wave-packet radius (e.g., at the $I_{15}=2.00$ peak $t=1.75\,T_0$: $P_{\mathrm{BI}}=4.96, 4.21, 3.44, 2.15\times 10^{-2}$ for $R_c=8,10,12,15\,\mathrm{a.u.}$, shifting the three-mode band coordinate horizontally by $\pm 18\%$ around $R_c=10\,\mathrm{a.u.}$ while preserving the two-decade collapse).
 
 % =============================================================================
-\section{Static Helium Ground-State Benchmark and Exact Schmidt Spectrum}
+\section{Static Helium Ground-State Benchmark, Fermionic Metrics, and Exact Ab Initio Core Overlap}
 \label{sec:sm_static}
 % =============================================================================
 
-Table~\ref{tab:sm_static} documents the partial-wave convergence of our 3D+3D $\mathrm{He}(1s^2\,^1S^e)$ ground state ($\Delta r=0.10\,\mathrm{a.u.}$, $N_r=140$) against exact Pekeris energy~\cite{Pekeris1958PR} ($-2.903724\,\mathrm{Ha}$) and Hylleraas entanglement benchmarks~\cite{Koscik2014FBS} ($S_{\mathrm{vN}}=0.0849\,\mathrm{bits}$, $S_{\mathrm{lin}}=0.01592$). At $l_{\max}=3\text{--}5$, both $S_{\mathrm{vN}}$ ($0.08464\text{--}0.08494\,\mathrm{bits}$) and $S_{\mathrm{lin}}$ ($0.01586\text{--}0.01591$) match Ref.~\cite{Koscik2014FBS} to within $0.4\%$ ($0.05\%$ at $l_{\max}=3$). At $l_{\max}=5$, the leading natural-orbital weights decompose into shells as $\lambda_{1s}=0.992031$, $\lambda_{2s}=0.003703$, $\lambda_{2p}=3\times 0.001282$, $\lambda_{3s}=6.08\times 10^{-5}$, $\lambda_{3p}=3\times 4.15\times 10^{-5}$, $\lambda_{3d}=5\times 3.27\times 10^{-5}$, $\lambda_{4p}=3\times 3.42\times 10^{-6}$, $\lambda_{4d}=5\times 3.28\times 10^{-6}$, and $\lambda_{4f}=7\times 3.00\times 10^{-6}$, quantitatively establishing why removing $k\ge 1$ angular repulsion ($l_{\max}=0$ / $K_{\max}=0$) removes roughly half of static entanglement.
+Table~\ref{tab:sm_static} documents the partial-wave convergence of our 3D+3D $\mathrm{He}(1s^2\,^1S^e)$ ground state ($\Delta r=0.10\,\mathrm{a.u.}$, $N_r=140$) against exact Pekeris energy~\cite{Pekeris1958PR} ($-2.903724\,\mathrm{Ha}$) and Hylleraas entanglement benchmarks~\cite{Koscik2014FBS} ($S_{\mathrm{vN}}=0.0849\,\mathrm{bits}$, $S_{\mathrm{lin}}=0.01592$), together with the spin-orbital purity $\mathrm{Tr}[(\rho_1^{(\mathrm{so})})^2]<1/2$ and two-orbital fermionic concurrence $\mathcal{C}_F=\sqrt{2S_{\mathrm{lin}}}$. At $l_{\max}=3\text{--}5$, both $S_{\mathrm{vN}}$ ($0.08464\text{--}0.08494\,\mathrm{bits}$) and $S_{\mathrm{lin}}$ ($0.01586\text{--}0.01591$) match Ref.~\cite{Koscik2014FBS} within $0.4\%$. Notice that $S_{\mathrm{vN}}$ decreases monotonically from $l_{\max}=2$ to $5$, passing through $0.0849\,\mathrm{bits}$ near $l_{\max}=3$ via slight cancellation between angular truncation and finite-$\Delta r$ electron--nucleus cusp discretization (which non-variationally lowers $E_0$ to $-2.9070\,\mathrm{Ha}$ and shifts static $S_{\mathrm{vN}}(0)$ upward by $+2.4\%$ to $0.0869\,\mathrm{bits}$ at $\Delta r=0.16\,\mathrm{a.u.}$ and $+1.5\%$ at $\Delta r=0.128\,\mathrm{a.u.}$). At $l_{\max}=5$, the leading natural-orbital weights decompose into shells as $\lambda_{1s}=0.992031$, $\lambda_{2s}=0.003703$, $\lambda_{2p}=3\times 0.001282$, $\lambda_{3s}=6.08\times 10^{-5}$, $\lambda_{3p}=3\times 4.15\times 10^{-5}$, $\lambda_{3d}=5\times 3.27\times 10^{-5}$, $\lambda_{4p}=3\times 3.42\times 10^{-6}$, $\lambda_{4d}=5\times 3.28\times 10^{-6}$, and $\lambda_{4f}=7\times 3.00\times 10^{-6}$.
 
 \begin{table}[h]
-\caption{Convergence of static 3D+3D $\mathrm{He}(1^1S)$ energy and spatial entanglement ($\Delta r=0.10\,\mathrm{a.u.}$, $N_r=140$) versus $l_{\max}=0\text{--}5$, compared with exact Pekeris~\cite{Pekeris1958PR} and Hylleraas~\cite{Koscik2014FBS} benchmarks.}
+\caption{Convergence of static 3D+3D $\mathrm{He}(1^1S)$ energy, spatial entropies, spin-orbital purity $\mathrm{Tr}[(\rho_1^{(\mathrm{so})})^2]$, and fermionic concurrence $\mathcal{C}_F=\sqrt{2S_{\mathrm{lin}}}$ ($\Delta r=0.10\,\mathrm{a.u.}$, $N_r=140$) versus $l_{\max}=0\text{--}5$, compared with exact Pekeris~\cite{Pekeris1958PR} and Hylleraas~\cite{Koscik2014FBS} benchmarks.}
 \label{tab:sm_static}
 \footnotesize
 \begin{ruledtabular}
-\begin{tabular}{l c c c c c}
-$l_{\max}$ ($K_{\max}$) & $E_0$ (Ha) & $S_{\mathrm{vN}}$ (nats) & $S_{\mathrm{vN}}$ (bits) & $S_{\mathrm{lin}}$ & Leading $s/p/d$ channel weights \\
+\begin{tabular}{l c c c c c c c}
+$l_{\max}$ ($K_{\max}$) & $E_0$ (Ha) & $S_{\mathrm{vN}}$ (nats) & $S_{\mathrm{vN}}$ (bits) & $S_{\mathrm{lin}}$ & $\mathrm{Tr}[(\rho_1^{(\mathrm{so})})^2]$ & $\mathcal{C}_F$ & $s/p/d$ weights \\
 \hline
-$0$ ($0$, radial only) & $-2.878260$ & 0.028134 & 0.040589 & 0.008555 & $1.00000$ / --- / --- \\
-$1$ ($2$) & $-2.900097$ & 0.058387 & 0.084234 & 0.016105 & $0.99575$ / $0.00425$ / --- \\
-$2$ ($4$) & $-2.902427$ & 0.058990 & 0.085104 & 0.015995 & $0.99576$ / $0.00405$ / $1.95\times 10^{-4}$ \\
-$3$ ($6$) & $-2.903008$ & 0.058879 & 0.084944 & 0.015914 & $0.99578$ / $0.00401$ / $1.87\times 10^{-4}$ \\
-$4$ ($8$) & $-2.903193$ & 0.058778 & 0.084798 & 0.015876 & $0.99579$ / $0.00399$ / $1.85\times 10^{-4}$ \\
-$5$ ($10$) & $-2.903221$ & 0.058666 & 0.084637 & 0.015856 & $0.99580$ / $0.00398$ / $1.83\times 10^{-4}$ \\
+$0$ ($0$, radial only) & $-2.878260$ & 0.028134 & 0.040589 & 0.008555 & 0.49572 & 0.1308 & $1.00000$ / --- / --- \\
+$1$ ($2$) & $-2.900097$ & 0.058387 & 0.084234 & 0.016105 & 0.49195 & 0.1795 & $0.99575$ / $0.00425$ / --- \\
+$2$ ($4$) & $-2.902427$ & 0.058990 & 0.085104 & 0.015995 & 0.49200 & 0.1789 & $0.99576$ / $0.00405$ / $1.95\times 10^{-4}$ \\
+$3$ ($6$) & $-2.903008$ & 0.058879 & 0.084944 & 0.015914 & 0.49204 & 0.1784 & $0.99578$ / $0.00401$ / $1.87\times 10^{-4}$ \\
+$4$ ($8$) & $-2.903193$ & 0.058778 & 0.084798 & 0.015876 & 0.49206 & 0.1782 & $0.99579$ / $0.00399$ / $1.85\times 10^{-4}$ \\
+$5$ ($10$) & $-2.903221$ & 0.058666 & 0.084637 & 0.015856 & 0.49207 & 0.1781 & $0.99580$ / $0.00398$ / $1.83\times 10^{-4}$ \\
 \hline
-Exact benchmark & $-2.903724$~\cite{Pekeris1958PR} & 0.058848 & 0.0849~\cite{Koscik2014FBS} & 0.01592~\cite{Koscik2014FBS} & --- \\
+Exact benchmark & $-2.903724$~\cite{Pekeris1958PR} & 0.058848 & 0.0849~\cite{Koscik2014FBS} & 0.01592~\cite{Koscik2014FBS} & 0.49204 & 0.1784 & --- \\
 \end{tabular}
 \end{ruledtabular}
 \end{table}
 
+To anchor the three-mode core-relaxation overlap parameter $s=\langle g|\phi_{\mathrm{ion}}\rangle$ directly from first principles, we diagonalized both the two-electron ground-state RDM (extracting its leading $1s$ natural orbital $|\phi_{\mathrm{He},0}\rangle$) and the exact $\mathrm{He}^+$ radial Hamiltonian on identical fourth-order finite-difference radial grids: at $\Delta r=0.10\,\mathrm{a.u.}$ ($N_r=220$), full correlated helium ($l_{\max}=5$) gives $s_0=0.98360$ ($1-s_0^2=3.25\%$, with $2.33\%$ direct projection onto $\mathrm{He}^+(2s)$), matching Hartree--Fock ($s_{\mathrm{HF}}=0.98358$) and $l_{\max}=3$ ($0.98359$), while $K_{\max}=0$ gives $s_0=0.98271$ ($1-s_0^2=3.43\%$). On the production grid ($\Delta r=0.16\,\mathrm{a.u.}$, $N_r=160$), full helium ($l_{\max}=4$) yields $s_0=0.98348$ ($1-s_0^2=3.28\%$, $2.34\%$ $\mathrm{He}^+(2s)$), $l_{\max}=3$ yields $0.98346$, $K_{\max}=0$ yields $0.98251$, and Hartree--Fock yields $0.98339$ (slightly lower than the single-exponent variational $Z_{\mathrm{eff}}=27/16$ estimate $s_{\mathrm{var}}=0.98925$, which underestimates radial tail contraction).
+
 % =============================================================================
-\section{Derivation of the Three-Mode Coulomb-Blockade and Core-Relaxation Model}
+\section{Three-Mode Model, Characteristic Cubic, Ground-State Depletion, Dynamic Schmidt Spectra, and Observability}
 \label{sec:sm_3mode}
 % =============================================================================
 
-Consider the minimal spatially symmetric singlet state describing single ionization of helium with single-continuum probability $p_1\equiv P_{\mathrm{BI}}$ and suppressed double-continuum amplitude ($P_{\mathrm{II}}\ll p_1^2/4$ due to $I_{p2}\gg I_{p1}$),
+Consider the minimal spatially symmetric singlet state describing single ionization with probability $p_1\equiv P_{\mathrm{BI}}$ and Coulomb-blockaded double continuum ($P_{\mathrm{II}}\ll p_1^2/4$),
 \begin{equation}
 |\Psi\rangle = \sqrt{1-p_1}\,|g\rangle|g\rangle + \sqrt{\frac{p_1}{2}}\bigl(|\phi_{\mathrm{ion}}\rangle|\chi\rangle + |\chi\rangle|\phi_{\mathrm{ion}}\rangle\bigr),
 \label{eq:sm_3mode_psi}
 \end{equation}
-where $|\chi\rangle$ is the outgoing continuum orbital ($\langle g|\chi\rangle=\langle\phi_{\mathrm{ion}}|\chi\rangle=0$) and the relaxed $\mathrm{He}^+$ core orbital is decomposed into the neutral orbital $|g\rangle$ and an orthogonal relaxation/shake-up component $|g_\perp\rangle$ as $|\phi_{\mathrm{ion}}\rangle = s|g\rangle + \sqrt{1-s^2}\,|g_\perp\rangle$ ($0<s\le 1$). In the orthonormal basis $\{|g\rangle,|g_\perp\rangle,|\chi\rangle\}$, the symmetric two-electron coefficient matrix is
+where $\langle g|\chi\rangle=\langle\phi_{\mathrm{ion}}|\chi\rangle=0$ and $|\phi_{\mathrm{ion}}\rangle = s|g\rangle + \sqrt{1-s^2}\,|g_\perp\rangle$ ($0<s\le 1$). In the orthonormal basis $\{|g\rangle,|g_\perp\rangle,|\chi\rangle\}$, the symmetric coefficient matrix and exact RDM $\rho_1=MM^\dagger=M^2$ are
 \begin{align}
 M &= \begin{pmatrix}
 \sqrt{1-p_1} & 0 & s\sqrt{p_1/2} \\
 0 & 0 & \sqrt{(1-s^2)p_1/2} \\
 s\sqrt{p_1/2} & \sqrt{(1-s^2)p_1/2} & 0
 \end{pmatrix}, \nonumber\\
-\rho_1 &= M M^\dagger = \begin{pmatrix}
+\rho_1 &= \begin{pmatrix}
 1 - p_1 + \frac{s^2 p_1}{2} & \frac{s\sqrt{1-s^2}\,p_1}{2} & s\sqrt{\frac{p_1(1-p_1)}{2}} \\
 \frac{s\sqrt{1-s^2}\,p_1}{2} & \frac{(1-s^2)p_1}{2} & 0 \\
 s\sqrt{\frac{p_1(1-p_1)}{2}} & 0 & \frac{p_1}{2}
 \end{pmatrix}.
 \label{eq:sm_3mode_rho}
 \end{align}
-Because $M$ is real symmetric, $\rho_1 = M^2$ has exact unit trace $\mathrm{Tr}(\rho_1)=1$, exact determinant $\det\rho_1=(\det M)^2=(1-p_1)(1-s^2)^2p_1^2/4$, and exact closed-form purity $\mathrm{Tr}(\rho_1^2)=(1-p_1)^2+2s^2p_1(1-p_1)+p_1^2/2$, giving the exact linear entropy for arbitrary $(p_1,s)$:
+The matrix $\rho_1$ has exact unit trace $\mathrm{Tr}(\rho_1)=1$, determinant $\det\rho_1=(1-p_1)(1-s^2)^2 p_1^2/4$, closed-form linear entropy
 \begin{equation}
-S_{\mathrm{lin}}(p_1,s) = 1 - \mathrm{Tr}(\rho_1^2) = 2(1-s^2)p_1(1-p_1) + \frac{p_1^2}{2}.
+S_{\mathrm{lin}}(p_1,s) = 1 - \mathrm{Tr}(\rho_1^2) = 2(1-s^2)p_1(1-p_1) + \frac{p_1^2}{2},
 \label{eq:sm_blockade}
 \end{equation}
-In the pure Coulomb-blockade limit ($s=1$, no core relaxation), $|g_\perp\rangle$ decouples, the active $2\times 2$ block has determinant $\det\rho_1^{(2\times 2)} = (1-p_1/2)(p_1/2) - p_1(1-p_1)/2 = p_1^2/4$ and eigenvalues $\lambda_\pm = \frac{1}{2}(1\pm\sqrt{1-p_1^2})$, and Eq.~(\ref{eq:sm_blockade}) reduces directly to the quadratic blockade law $S_{\mathrm{lin}}^{\mathrm{blockade}}(p_1) = p_1^2/2$. When $s<1$, core relaxation and $\mathrm{He}^+$ shake-up activate the linear-in-$p_1$ term $2(1-s^2)p_1(1-p_1)$ in Eq.~(\ref{eq:sm_blockade}) and lift the ionization-driven entanglement into the linear regime $\Delta S_{\mathrm{vN}}\approx(0.3\text{--}0.65)\,p_1$ for $s\in[0.95,0.985]$, matching all ionization-peak 3D+3D and 6D TDSE checkpoints in Fig.~3(a) of the Main Text, while bound-state correlated AC Stark polarization adds a reversible field-crest offset $\propto |\bm{E}(t)|^2$ that stands cleanly above this ionization band at $t=4.06\,T_0$ (all algebraic identities in Eqs.~(\ref{eq:sm_spin_offset})--(\ref{eq:sm_blockade}) are additionally machine-checked in Lean~4).
+and exact characteristic cubic governing its three Schmidt eigenvalues $\{\lambda_0,\lambda_1,\lambda_2\}$ (used to evaluate $S_{\mathrm{vN}}(p_1,s)=-\sum_{k=0}^2\lambda_k\ln\lambda_k$ in Fig.~3(a) of the Main Text),
+\begin{equation}
+\lambda^3 - \lambda^2 + \left[(1-s^2)p_1(1-p_1) + \frac{p_1^2}{4}\right]\lambda - \frac{1}{4}(1-p_1)(1-s^2)^2 p_1^2 = 0.
+\label{eq:sm_cubic}
+\end{equation}
+In the pure blockade limit ($s=1$), Eq.~(\ref{eq:sm_cubic}) factors as $\lambda(\lambda^2-\lambda+p_1^2/4)=0$, giving $\lambda_2=0$, $\lambda_\pm=\frac{1}{2}(1\pm\sqrt{1-p_1^2})$, and $S_{\mathrm{lin}}(p_1,1)=p_1^2/2$; in the orthogonal-core limit ($s=0$), $\rho_1=\mathrm{diag}(1-p_1,p_1/2,p_1/2)$ gives $S_{\mathrm{lin}}(p_1,0)=2p_1-\frac{3}{2}p_1^2\le 2/3$. For any $0<p_1<1$ and $s<1$, $p_1^2/2 < S_{\mathrm{lin}}(p_1,s) \le 2/3$, and the linear core-relaxation term dominates the quadratic blockade term whenever $p_1 < 4(1-s^2)/[1+4(1-s^2)]$ (all algebraic identities and inequalities in Eqs.~(\ref{eq:sm_3mode_rho})--(\ref{eq:sm_cubic}) are machine-checked in Lean~4).
+
+\emph{Correlated ground-state depletion correction.}---Because Eq.~(\ref{eq:sm_3mode_psi}) treats the neutral component $|g\rangle|g\rangle$ as uncorrelated ($S_{\mathrm{vN}}(0)=0$), whereas real helium's surviving neutral branch carries static correlation $S_{\mathrm{vN}}(0)\approx 0.0602\,\mathrm{nats}$ ($0.0295\,\mathrm{nats}$ for $K_{\max}=0$), depleting neutral probability by $p_1=P_{\mathrm{BI}}$ reduces the static neutral contribution to $(1-p_1)S_{\mathrm{vN}}(0)$, giving $S_{\mathrm{vN}}^{\mathrm{TDSE}}(t) \approx (1-p_1)S_{\mathrm{vN}}(0) + S_{\mathrm{vN}}^{\text{3-mode}}(p_1,s)$. Isolating the dynamical three-mode contribution therefore requires the neutral-depletion-corrected gain $\Delta S_{\mathrm{vN}}^{\mathrm{corr}}(t) \equiv S_{\mathrm{vN}}(t) - [1-P_{\mathrm{BI}}(t)]S_{\mathrm{vN}}(0) = \Delta S_{\mathrm{vN}}(t) + P_{\mathrm{BI}}(t)S_{\mathrm{vN}}(0)$ (which adds $0.00137\,\mathrm{nats}$ at $I_{15}=0.90$ and $0.01317\,\mathrm{nats}$ at $I_{15}=2.00$). With this correction, the clean electric-field-node checkpoints at $I_{15}=0.90$---3D LG 52ch Full ($\Delta S_{\mathrm{vN}}^{\mathrm{corr}}=0.00665$, $s_{\mathrm{eff}}=0.9857$) and $K_{\max}=0$ ($\Delta S_{\mathrm{vN}}^{\mathrm{corr}}=0.01128$, $s_{\mathrm{eff}}=0.9861$)---land directly on the ab initio radial-grid overlap $s_0=0.9835$, while strong-field shake-up ($I_{15}=2.00$, $s_{\mathrm{eff}}=0.9422$) and residual Stark/elliptical points ($\varepsilon=0.00\text{--}0.50$, $s_{\mathrm{eff}}=0.9728\text{--}0.9424$) collapse $100\%$ inside the physically anchored band $s\in[0.940,0.987]$ in Fig.~3(a) of the Main Text.
+
+\begin{table*}[t]
+\caption{Dynamic TDSE leading Schmidt eigenvalues $(\lambda_0,\lambda_1,\lambda_2,\sum_{k\ge 3}\lambda_k)$, spin-orbital purity $\mathrm{Tr}[(\rho_1^{(\mathrm{so})})^2]$, fermionic concurrence $\mathcal{C}_F=\sqrt{2S_{\mathrm{lin}}}$, in-situ $\mathrm{He}^+$ core composition ($r_1\le 10<r_2$; $s_{\mathrm{in\text{-}situ}}=\sqrt{P_{\mathrm{He},0}}$), and dynamic subspace-iteration versus exact full-rank SVD verification (3-cycle $400\,\mathrm{nm}$ pulses; $N_r=140$ in 3D LG 52ch, $N_r=100$ in 6D VG 112ch).}
+\label{tab:sm_schmidt}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{ruledtabular}
+\begin{tabular}{l c c c c c c c c c}
+Run / Checkpoint ($t/T_0$) & $\lambda_0$ & $\lambda_1$ & $\lambda_2$ & $\sum_{k\ge 3}\lambda_k$ & $\mathrm{Tr}[(\rho_1^{\mathrm{so}})^2] / \mathcal{C}_F$ & Core $1s$ ($2s/2p$) & $s_{\mathrm{in\text{-}situ}}$ & $1-\varepsilon_{\mathrm{tr}}$ (\%) & SVD err \\
+\hline
+3D $I_{15}=0.90$ Full ($0.00$) & 0.99179 & 0.00388 & 0.00130 & 0.00304 & 0.4918 / 0.1808 & --- & --- & 99.9998 & --- \\
+3D $I_{15}=0.90$ Full ($1.53$) & 0.99003 & 0.00577 & 0.00126 & 0.00294 & 0.4901 / 0.1990 & $99.78\%$ ($0.00/0.16$) & 0.9831 & 99.9998 & $0.049\%$ \\
+3D $I_{15}=0.90$ Full ($2.05$) & 0.99106 & 0.00468 & 0.00128 & 0.00298 & 0.4911 / 0.1885 & $99.41\%$ ($0.08/0.21$) & 0.9819 & 99.9996 & $0.113\%$ \\
+3D $I_{15}=0.90$ Full ($3.00$) & 0.99155 & 0.00407 & 0.00131 & 0.00308 & 0.4916 / 0.1834 & $99.03\%$ ($0.24/0.51$) & 0.9810 & 99.9997 & $0.087\%$ \\
+\hline
+3D $I_{15}=0.90$ $K_{\max}=0$ ($1.53$) & 0.99343 & 0.00641 & 0.00015 & $1.39\times 10^{-5}$ & 0.4935 / 0.1616 & $99.78\%$ ($0.00/0.16$) & 0.9831 & 100.0000 & $<0.001\%$ \\
+3D $I_{15}=0.90$ $K_{\max}=0$ ($2.05$) & 0.99458 & 0.00529 & 0.00011 & $1.56\times 10^{-5}$ & 0.4946 / 0.1468 & $99.75\%$ ($0.02/0.12$) & 0.9828 & 100.0000 & $0.004\%$ \\
+\hline
+3D $I_{15}=2.00$ Full ($1.75$) & 0.98913 & 0.00610 & 0.00124 & 0.00352 & 0.4892 / 0.2078 & $99.27\%$ ($0.23/0.13$) & 0.9782 & 99.9984 & $0.311\%$ \\
+3D $I_{15}=2.00$ Full ($2.05$) & 0.98810 & 0.00769 & 0.00125 & 0.00296 & 0.4882 / 0.2172 & $99.69\%$ ($0.01/0.17$) & 0.9830 & 99.9993 & $0.154\%$ \\
+3D $I_{15}=2.00$ Full ($3.00$) & 0.99118 & 0.00433 & 0.00130 & 0.00319 & 0.4912 / 0.1873 & $93.69\%$ ($2.59/2.16$) & 0.9393 & 99.9987 & $0.294\%$ \\
+\hline
+6D VG 112ch $\varepsilon=0.20$ ($1.53$) & 0.99021 & 0.00560 & 0.00127 & 0.00292 & 0.4903 / 0.1972 & --- & --- & 99.9999 & $0.016\%$ \\
+6D VG 112ch $\varepsilon=0.20$ ($2.05$) & 0.99094 & 0.00481 & 0.00129 & 0.00297 & 0.4910 / 0.1898 & --- & --- & 99.9999 & $0.025\%$ \\
+\end{tabular}
+\end{ruledtabular}
+\end{table*}
+
+Table~\ref{tab:sm_schmidt} directly confronts the dynamic TDSE Schmidt spectra against Eq.~(\ref{eq:sm_3mode_psi}): in $K_{\max}=0$ helium, $99.998\%$ of the trace resides strictly in the first three Schmidt modes ($\sum_{k\ge 3}\lambda_k\le 1.56\times 10^{-5}$), confirming the three-mode structure directly. In full 3D/6D helium, the static $2p/3p/3d$ angular shells contribute a nearly constant background $\sum_{k\ge 3}\lambda_k\approx 0.0029\text{--}0.0035$ (vs.\ $0.00304$ at $t=0$), while dynamical entanglement growth concentrates cleanly in $(\lambda_0,\lambda_1)$ (with $\lambda_1$ doubling from $0.00388$ to $0.00769$ at $I_{15}=2.00$). Projecting the residual core RDM ($r_1\le 10<r_2$) onto $\mathrm{He}^+$ eigenstates confirms that at $I_{15}=0.90$ the ion remains $99.0\%\text{--}99.8\%$ in $\mathrm{He}^+(1s)$ ($s_{\mathrm{in\text{-}situ}}=0.981\text{--}0.983$), whereas at $I_{15}=2.00$ post-pulse shake-up populates $2.59\%$ $\mathrm{He}^+(2s)$ and $2.16\%$ $\mathrm{He}^+(2p)$, directly lowering $s_{\mathrm{in\text{-}situ}}$ to $0.9393$ and explaining the lower boundary $s=0.940$ of Fig.~3(a).
+
+\emph{Operational meaning and experimental observability in helium.}---Equation~(\ref{eq:sm_3mode_psi}) cleanly separates three operational notions of entanglement: (i)~prior to measurement ($0<p_1<1$), $|\Psi_{\mathrm{tot}}\rangle$ possesses genuine Slater rank $R_S\ge 2$ electron--electron entanglement coherently linking the neutral and singly ionized branches; (ii)~upon post-selecting ionized events ($p_1\to 1$) into a single core state $\mathrm{He}^+(1s)$, spatial disjointness makes core and photoelectron addressable subsystems whose $1\,\mathrm{bit}$ entanglement resides in the spin-singlet Bell pair $\frac{1}{\sqrt{2}}(|\uparrow\rangle_I|\downarrow\rangle_E - |\downarrow\rangle_I|\uparrow\rangle_E)$, whereas spin-unresolved single-channel photoelectron spatial purity stays close to unity~\cite{Laurell2025NatPhot}; and (iii)~observable spin-unresolved spatial ion--photoelectron entanglement~\cite{Vrakking2021PRL,Koll2022PRL,Laurell2025NatPhot} arises from multi-channel $\mathrm{He}^+(n\ge 2)$ shake-up ($4.8\%$ $2s/2p$ population in Table~\ref{tab:sm_schmidt}). In the recollision-free $\varepsilon=0.20\text{--}0.30$ window (where NSDI/DER background is suppressed $5.5\text{--}35.5$-fold), attosecond XUV transient absorption can resolve the reversible $4.06\,T_0$ bound Stark correlation and neutral--ion coherence directly, while polychromatic XUV photoelectron tomography~\cite{Laurell2025NatPhot} and spin/shake-up coincidence spectroscopy isolate the surviving single-ionization entanglement channels.
 
 % =============================================================================
-\section{Multi-Intensity Convergence, Checkpoint Aliasing, Cross-Gauge Stark Proof, and CAP Conditioning}
+\section{Local-Unitary Gauge Invariance, Matched-Timestamp Convergence, and $I_{15}=2.00$ Partial-Wave Bounds}
 \label{sec:sm_conv}
 % =============================================================================
+
+Under the exact G\"oppert--Mayer gauge transformation $|\Psi_{\mathrm{VG}}(t)\rangle = [u_1(t)\otimes u_2(t)]|\Psi_{\mathrm{LG}}(t)\rangle$ with $u_j(t)=e^{-i\bm{A}(t)\cdot\bm{r}_j}$, the spatial amplitude matrix transforms as $C_{\mathrm{VG}}(t)=U_1(t)C_{\mathrm{LG}}(t)U_2^T(t)$, whence $\rho_1^{\mathrm{VG}}(t)=U_1(t)\rho_1^{\mathrm{LG}}(t)U_1^\dagger(t)$, preserving $\mathrm{Tr}[\rho_1^k(t)]$ for all $k\in\mathbb{N}$, every Schmidt eigenvalue $\lambda_k(t)$, $S_{\mathrm{vN}}(t)$, and $S_{\mathrm{lin}}(t)$ identically at all times $t$ (machine-checked over $\mathbb{Q}[i]$ in arbitrary finite dimension in Lean~4). Verifying this numerically in an exact complete-basis 1D+1D two-electron helium simulation at $\lambda=400\,\mathrm{nm}$, $I_{15}=0.90$ ($N_x=65$, $\Delta x=0.30\,\mathrm{a.u.}$, 2 cycles, $|\bm{A}|_{\max}=1.20\,\mathrm{a.u.}$, $\Delta S_{\mathrm{vN}}^{\mathrm{pk}}=0.16254$) gives $\max_t|\Delta S_{\mathrm{vN}}^{\mathrm{LG}}-\Delta S_{\mathrm{vN}}^{\mathrm{VG}}|=4.23\times 10^{-11}$, $\max_t|\Delta S_{\mathrm{lin}}|=1.87\times 10^{-11}$, $\max_t|\Delta\lambda_k|=9.83\times 10^{-12}$, and wavefunction transformation residual $\|\Psi_{\mathrm{VG}}-e^{-iA(x_1+x_2)}\Psi_{\mathrm{LG}}\|_2\le 2.17\times 10^{-10}$ across all times including peak $|\bm{A}(t)|$. On truncated angular bases, finite-basis gauge differences originate from two distinct mechanisms: (i)~single-electron projector non-commutation $[P_{l\le l_{\max}},e^{-i\bm{A}\cdot\bm{r}}]\neq 0$, which vanishes systematically as $l_{\max}$ increases; and (ii)~the non-local two-electron total-momentum cutoff $P_{L\le L_{\max}}$ when $L_{\max}<2l_{\max}$, which breaks tensor-product closure $\mathcal{H}_{1e}\otimes\mathcal{H}_{1e}$ near $|\bm{A}|$ crests.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/figS1_convergence_and_norm.pdf}
-\caption{Convergence checks and conditional-norm absorption diagnostics [$I_{15}\equiv I/(10^{15}\,\mathrm{W/cm^2})$]. (a)~Time-resolved $S_{\mathrm{vN}}(t)$ comparing 52-channel, 88-channel, and fine-grid ($\Delta r=0.128\,\mathrm{a.u.}$, $\Delta t=0.008\,\mathrm{a.u.}$) 3D+3D length-gauge runs at $I_{15}=0.90$ and $1.50$, together with the reversible finite-basis $V_{ee}=0$ floor ($\le 0.0032$ at peak $|\bm{A}(t)|$) of the 112-channel 6D velocity-gauge run. (b)~Surviving norm $N(t)$ across 3D linear ($I_{15}=0.90$, $1.50$ [52- and 88-channel], and $2.00$) and 6D elliptical ($\varepsilon=0.20, 0.45$ at $I_{15}=0.90$) runs, quantifying CAP absorption.}
+\caption{Multi-intensity convergence and conditional-norm absorption diagnostics [$I_{15}\equiv I/(10^{15}\,\mathrm{W/cm^2})$]. (a)~Time-resolved $S_{\mathrm{vN}}(t)$ comparing 52-channel, 88-channel, and fine-grid ($\Delta r=0.128\,\mathrm{a.u.}$, $\Delta t=0.008\,\mathrm{a.u.}$) 3D+3D length-gauge runs at $I_{15}=0.90$ and $1.50$, together with the reversible finite-basis $V_{ee}=0$ floor ($\le 0.0032$ at peak $|\bm{A}(t)|$) of the 112-channel 6D velocity-gauge run. (b)~Surviving norm $N(t)$ across 3D linear ($I_{15}=0.90$, $1.50$ [52- and 88-channel], and $2.00$) and 6D elliptical ($\varepsilon=0.20, 0.45$ at $I_{15}=0.90$) runs, quantifying CAP absorption.}
 \label{fig:sm_conv}
 \end{figure*}
 
-Figure~\ref{fig:sm_conv}(a) compares time-resolved $S_{\mathrm{vN}}(t)$ across angular ($52\to 88$ channels) and radial/temporal ($\Delta r=0.16\to 0.128\,\mathrm{a.u.}$, $\Delta t=0.010\to 0.008\,\mathrm{a.u.}$) refinements at $I=0.90$ and $1.50\times 10^{15}\,\mathrm{W/cm^2}$. Critically, at $I=0.90\times 10^{15}\,\mathrm{W/cm^2}$, the raw-maximum difference in Table~I between 52ch ($\Delta S_{\mathrm{vN}}=0.01473$ at $t=4.53\,T_0$, $|E_z|=0.1514$) and fine $\Delta r=0.128$ ($\Delta S_{\mathrm{vN}}=0.01077$ at $t=5.11\,T_0$, $|E_z|=0.1040$) or 88ch ($\Delta S_{\mathrm{vN}}=0.00889$ at $t=4.87\,T_0$, $|E_z|=0.0991$) arises primarily from \emph{checkpoint aliasing} of the rapid $2\omega$ Stark-dressing oscillation: the 52ch trace saved $47$ entropy checkpoints hitting the half-cycle field crests ($4.00, 4.53, 5.05\,T_0$), whereas the 88ch and fine-grid traces saved $36$ checkpoints straddling them. Evaluated at identical physical timestamps ($t=4.18, 4.87, 5.57, 8.00\,T_0$), 52ch and fine $\Delta r=0.128$ agree to $0.3\%\text{--}1.3\%$ ($\Delta S_{\mathrm{vN}}=0.00561$ vs $0.00563$, $0.00656$ vs $0.00658$, $0.00783$ vs $0.00789$, and $0.00233$ vs $0.00230$), confirming tight radial/temporal convergence; the same aliasing accounts for 6D 112ch ($29$ checkpoints hitting $4.06\,T_0$) versus 293ch ($13$ checkpoints skipping $4.06\,T_0$ and peaking at $5.08\,T_0$, where 112ch at $5.22\,T_0$ matches within $6\%$). At $I=1.50$, expanding $52\to 88$ channels reduces peak $S_{\mathrm{vN}}$ modestly from $0.1250$ to $0.1145$ ($-8.4\%$) and post-pulse entropy from $0.0686$ to $0.0667$ ($-2.8\%$) while preserving identical norm ($0.8678$ vs $0.8675$) and ionization-peak scaling ($\Delta S_{\mathrm{vN}}/P_{\mathrm{BI}}=0.49$ vs $0.46$). At $I=2.00\times 10^{15}\,\mathrm{W/cm^2}$, post-pulse single-ionization partial-wave populations show that the 52-channel ($l_{\max}=4$) basis reaches its angular truncation boundary ($l=4/l=3$ ratio $0.97$), so the $I=2.00$ peak amplitude is treated as an $l_{\max}=4$ benchmark pending higher-$l_{\max}$ simulations.
+Figure~\ref{fig:sm_conv}(a) and Table~\ref{tab:sm_matched} resolve the full cross-basis and cross-gauge comparison across all $I_{15}=0.90$ production runs at \emph{matched timestamps}:
+\begin{enumerate}
+  \item \emph{Checkpoint-cadence aliasing and LG vs.\ VG falling-edge convergence:} Table~I's raw-peak scatter at $I_{15}=0.90, \varepsilon=0$ ($0.01473$ at $4.53\,T_0$ in 3D LG 52ch vs.\ $0.00889$ at $4.87\,T_0$ in 88ch, $0.01077$ at $5.11\,T_0$ in fine $\Delta r=0.128$, $0.00932$ at $4.06\,T_0$ in 6D VG 112ch, and $0.00749$ at $5.08\,T_0$ in 293ch) stems primarily from incommensurate checkpoint cadences ($47, 36, 29, 13$ checkpoints) hitting different phases of the $2\omega$ Stark oscillation. At matched timestamps ($3.48, 4.18, 4.87, 5.57, 8.00\,T_0$), 3D LG 52ch and fine $\Delta r=0.128$ agree to $0.1\%\text{--}1.3\%$. Expanding $52\to 88$ channels in 3D LG agrees to $1.0\%$ on the rising edge ($3.48, 4.64\,T_0$) before diverging on the falling edge/post-pulse ($5.57, 8.00\,T_0$, alongside an $18\%$ drop in $P_{\mathrm{BI}}^{\max}$ and $29\%$ drop in $P_{\mathrm{II}}^{\max}$), whereas 3D VG $52\to 88$ channels stays tightly converged across the full pulse ($4.35, 5.22, 5.51, 6.38, 8.00\,T_0$: Table~\ref{tab:sm_matched}), reflecting faster partial-wave convergence of velocity gauge for outer-box continuum wave packets~\cite{Cormier1996JPB}. (For the same reason, outer-box $P_{\mathrm{II}}^{\max}$ at $r_1,r_2>10\,\mathrm{a.u.}$, where $A_0 r_j\approx 14\text{--}60>l_{\max}$, is $4\text{--}5$ times smaller in 6D VG than in LG while $N(T_p)$ and $P_{\mathrm{BI}}^{\max}$ match within $0.06\%$ and $2.1\%$ between 3D LG 88ch and 6D VG 293ch.)
+  \item \emph{Exact quantification of $L_{\max}=4<2l_{\max}$ VG truncation at $t=5.22\,T_0$ ($|\bm{A}|$-crest) and the $4.06\,T_0$ crest:} At $t=5.22\,T_0$ ($\varepsilon=0$, $|\bm{E}|=0.015\,\mathrm{a.u.}$, $|\bm{A}|=1.09\,\mathrm{a.u.}$), truncated $(l_{\max}=3,L_{\max}=4)$ VG gives $\Delta S_{\mathrm{vN}}=0.00749$ in 6D 112ch (and $0.00776$ in 3D VG 25ch), whereas higher-$L_{\max}$ 3D VG 52ch/88ch give $0.00405/0.00412$ and 6D LG 112ch gives $0.00372$ (with $V_{ee}=0$ floor $0.00073$ at $\varepsilon=0$ and $0.00040$ at $\varepsilon=0.45$, where 6D LG 112ch gives $0.00089$ vs.\ $0.00261$ in 6D VG 112ch). Meanwhile, 6D VG 293ch's $0.00749$ at $t=5.08\,T_0$ is sampled at $|\bm{E}|=0.115\,\mathrm{a.u.}$ and therefore carries residual Stark dressing. Conversely, at the $4.06\,T_0$ Stark crest, 6D LG and 6D VG 112ch agree to $1.4\%$ at $\varepsilon=0.20$ ($0.00998$ vs.\ $0.00984$) and $0.6\%$ at $\varepsilon=0.45$ ($0.00695$ vs.\ $0.00699$, $V_{ee}=0$ floor $4.3\times 10^{-5}$), while the slight $+5.6\%$ 112ch VG rise from $\varepsilon=0$ ($0.00932$) to $\varepsilon=0.20$ ($0.00984$) reflects $(3,4)$ truncation near $|\bm{A}|=0.52\,\mathrm{a.u.}$ at $\varepsilon=0$ (note 3D VG 52ch/88ch give $0.01065/0.00989$, matching 6D LG $0.01049$ and decaying monotonically with $\varepsilon$). In Fig.~\ref{fig:sm_conv}(a), the truncated 112ch VG $V_{ee}=0$ bump peaks at $0.00321$ ($3.77\,T_0$) and returns to $3.16\times 10^{-10}$ at $T_p$, whereas LG $V_{ee}=0$ holds $<3\times 10^{-14}$ ($I_{15}=0.90$) and $<6\times 10^{-10}$ ($I_{15}=2.00$).
+\end{enumerate}
 
-To confirm that the field-crest entanglement spike at $t=4.06\,T_0$ is a genuine gauge-invariant physical effect (reversible correlated bound-state AC Stark polarization) rather than a velocity-gauge artifact, we compare 6D velocity-gauge and 6D length-gauge runs on the identical 112-channel grid at $\varepsilon=0.45$ ($I=0.90\times 10^{15}\,\mathrm{W/cm^2}$): at $t=4.06\,T_0$ ($|\bm{E}|=0.1375$, $P_{\mathrm{BI}}=8.3\times 10^{-4}$), 6D VG yields $\Delta S_{\mathrm{vN}}=0.00699$ and 6D LG yields $\Delta S_{\mathrm{vN}}=0.00695$ ($0.6\%$ agreement), whereas uncorrelated evolution ($V_{ee}=0$) gives $<10^{-13}$ in length gauge (and in any complete $L_{\max}=2l_{\max}$ velocity-gauge basis) and only $2.7\times 10^{-6}$ at $\varepsilon=0.00$ ($4.3\times 10^{-5}$ at $\varepsilon=0.45$, more than $160$-fold below $0.00699$) in the truncated-$L_{\max}=4$ 112-channel velocity-gauge control. By $t=4.64\,T_0$, even as $P_{\mathrm{BI}}$ nearly triples to $2.26\times 10^{-3}$, the falling field causes $\Delta S_{\mathrm{vN}}$ to drop by a factor of $4.4$ back to $0.00160$, confirming its reversible Stark-dressing origin. Meanwhile, Table~I also shows that while post-pulse norm $N(T_p)$ ($0.9758$ vs $0.9764$) and peak single-continuum population $P_{\mathrm{BI}}^{\max}$ ($1.91\times 10^{-2}$ vs $1.87\times 10^{-2}$) agree within $0.06\%$ and $2.1\%$ between 3D LG (88ch) and 6D VG (293ch) at $I=0.90,\varepsilon=0$, the weak outer-box double-continuum population $P_{\mathrm{II}}^{\max}$ ($r_1,r_2>10\,\mathrm{a.u.}$) is $4\text{--}5$ times smaller in 6D VG ($1.62\times 10^{-5}$ in 112ch; $1.55\times 10^{-5}$ in 293ch) than in LG ($8.44\times 10^{-5}$ in 3D 52ch, dropping by $29\%$ to $6.02\times 10^{-5}$ in 3D 88ch; $7.32\times 10^{-5}$ in 6D LG 112ch). Both gauges share the identical $\cos(\omega t)$ electric-field carrier peaking at $t=4.00\,T_0$; rather, at $r_1,r_2>10\,\mathrm{a.u.}$ the gauge-boost argument $A_0 r_j\approx 14\text{--}60$ exceeds $l_{\max}=3\text{--}5$, so length-gauge $\bm{r}_j\cdot\bm{E}(t)$ coupling reflects against the $l_j=l_{\max}$ boundary while velocity gauge projects onto canonical partial waves $l_j\le l_{\max}$ (paired with the slightly tighter 6D absorber onset $R_{\mathrm{im}}=43.68\,\mathrm{a.u.}$ versus $45.92\,\mathrm{a.u.}$ in 3D)~\cite{Cormier1996JPB}, leaving within-gauge ellipticity suppression ($P_{\mathrm{II}}$ collapsing by a factor of $220$) and all entanglement metrics unaffected.
+\begin{table*}[t]
+\caption{Matched-timestamp cross-gauge and cross-basis comparison of $\Delta S_{\mathrm{vN}}(t)$ (nats) at $I_{15}=0.90, \varepsilon=0.00$ across all 10 production 3D/6D traces (top) and 6D 112-channel LG versus VG across ellipticity $\varepsilon=0.00\text{--}0.45$ (bottom, with the VG $V_{ee}=0$ floor listed in the final row), showing instantaneous $|\bm{E}|$ and $|\bm{A}|$ (a.u.). Dashes denote unsaved checkpoint timestamps.}
+\label{tab:sm_matched}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{ruledtabular}
+\begin{tabular}{l c c c c c c}
+Run (Gauge / Basis, $\varepsilon=0$) & $3.48\,T_0$ & $4.06\,T_0$ & $4.35\,T_0$ & $4.64\,T_0$ & $5.22\,T_0$ & $8.00\,T_0$ \\
+$|\bm{E}|$ / $|\bm{A}|$ (VG, a.u.) & $0.152 / 0.162$ & $0.148 / 0.524$ & $0.095 / 1.110$ & $0.091 / 1.021$ & $0.015 / 1.088$ & $0.000 / 0.000$ \\
+\hline
+3D LG 52ch ($\Delta r=0.16$) & 0.00741 & --- & 0.00604 & --- & 0.00528 & 0.00233 \\
+3D LG 52ch fine ($\Delta r=0.128$) & 0.00740 & --- & --- & 0.00818 & --- & 0.00230 \\
+3D LG 88ch ($l_{\max}=5$) & 0.00733 & --- & --- & 0.00810 & --- & 0.00142 \\
+3D VG 25ch ($l_{\max}=3,L_{\max}=4$) & 0.00653 & 0.00935 & 0.00646 & 0.00624 & 0.00776 & 0.00059 \\
+3D VG 52ch ($l_{\max}=4,L_{\max}=6$) & 0.00769 & 0.01065 & 0.00494 & 0.00693 & 0.00405 & 0.00074 \\
+3D VG 52ch ($\Delta t=0.005$) & 0.00764 & 0.01060 & --- & 0.00687 & 0.00402 & 0.00071 \\
+3D VG 88ch ($l_{\max}=5,L_{\max}=8$) & 0.00690 & 0.00989 & 0.00496 & 0.00650 & 0.00412 & 0.00088 \\
+6D LG 112ch ($l_{\max}=3,L_{\max}=4$) & 0.00663 & 0.01049 & 0.00585 & 0.00880 & 0.00372 & 0.00088 \\
+6D VG 112ch ($l_{\max}=3,L_{\max}=4$) & 0.00654 & 0.00932 & 0.00630 & 0.00618 & 0.00749 & 0.00021 \\
+6D VG 293ch ($l_{\max}=4,L_{\max}=6$) & --- & --- & 0.00468 & --- & --- & 0.00047 \\
+\end{tabular}
+\end{ruledtabular}
+\vspace{2pt}
+\begin{ruledtabular}
+\begin{tabular}{l c c c c}
+6D 112ch LG/VG & $4.06\,T_0$ (E-crest) & $4.64\,T_0$ (falling) & $5.22\,T_0$ (A-crest) & $8.00\,T_0$ (end) \\
+\hline
+$\varepsilon=0.00$ & 0.01049/0.00932 & 0.00880/0.00618 & 0.00372/0.00749 & 0.00088/0.00021 \\
+$\varepsilon=0.20$ & 0.00998/0.00984 & 0.00658/0.00541 & 0.00289/0.00596 & 0.00090/0.00071 \\
+$\varepsilon=0.30$ & 0.00897/0.00923 & 0.00511/0.00412 & 0.00126/0.00455 & 0.00062/0.00095 \\
+$\varepsilon=0.45$ & 0.00695/0.00699 & 0.00357/0.00160 & 0.00089/0.00261 & 0.00009/0.00041 \\
+VG $V_{ee}=0$ ($\varepsilon=0,0.2,0.45$) & $2.7{\times}10^{-6}$, $6.7{\times}10^{-6}$, $4.3{\times}10^{-5}$ & $(4.8, 4.7, 4.1){\times}10^{-4}$ & $(7.3, 6.4, 4.0){\times}10^{-4}$ & $3.2{\times}10^{-10}$, $1.1{\times}10^{-10}$, $7.2{\times}10^{-13}$ \\
+\end{tabular}
+\end{ruledtabular}
+\end{table*}
 
-Figure~\ref{fig:sm_conv}(a) also quantifies an important gauge-basis diagnostic: whereas length-gauge $V_{ee}=0$ (and complete-$L_{\max}$ velocity-gauge $V_{ee}=0$, even under strong CAP absorption) maintains $S_{\mathrm{vN}}(t)<3\times 10^{-14}$ at $I=0.90$ ($<3\times 10^{-13}$ at $I=1.50$, $<6\times 10^{-10}$ at $I=2.00$), the 112-channel 6D velocity-gauge $V_{ee}=0$ control ($l_{\max}=3,L_{\max}=4<2l_{\max}$) exhibits a small, reversible mid-pulse basis-truncation bump ($\max S_{\mathrm{vN}}=0.00321$, $\max S_{\mathrm{lin}}=0.00059$ at $t=3.77\,T_0$, where $|\bm{A}(t)|$ peaks and product states populate truncated $L>4$ channels) that drops to $2.7\times 10^{-6}$ near the linear vector-potential node ($t=4.06\,T_0$ at $\varepsilon=0$; $4.3\times 10^{-5}$ at $\varepsilon=0.45$ where minor-axis $A_y\neq 0$) and returns cleanly to $3.16\times 10^{-10}$ at $t=T_p$. Expanding to 293 channels ($L_{\max}=6$) confirms monotonic ionization-peak tracking at $t=5.08\,T_0$ ($75.1\%$ $\Delta S_{\mathrm{vN}}$ retention vs $79.1\%$ ionization retention at $\varepsilon=0.20$, matching 112ch at $t=5.22\,T_0$ [$79.7\%$]).
+Table~\ref{tab:sm_gauge_ang} directly verifies 6D LG-to-VG convergence on a matched grid ($N_r=100$, $\Delta r=0.16\,\mathrm{a.u.}$, 3-cycle flat-top trapezoidal pulse $\omega=0.25\,\mathrm{a.u.}$, $E_0=0.12\,\mathrm{a.u.}$, $\varepsilon=0.25$, where $E_{\mathrm{LG}}(t)\equiv E_{\mathrm{VG}}(t)$ on $[1,2]\,T_0$) and bounds the $I_{15}=1.50, 2.00$ angular-momentum truncation: increasing $l_{\max}=1\to 2\to 3$ with complete $L_{\max}=2l_{\max}$ collapses $|\Delta S_{\mathrm{vN}}^{\mathrm{LG}}-\Delta S_{\mathrm{vN}}^{\mathrm{VG}}|$ by a factor of $123$ at the flat-top E-crest ($2.00\,T_0$: $0.005947$ vs.\ $0.005927$, $0.34\%$ agreement), $26$-fold at the A-crest ($1.75\,T_0$), and $44$-fold post-pulse ($3.00\,T_0$: $1.7\%$ agreement), while completing $L_{\max}=4\to 6$ on $V_{ee}=0$ eliminates the A-crest truncation artifact from $9.36\times 10^{-7}$ down to $<4.8\times 10^{-13}$ (visualized in Sec.~\ref{sec:sm_cap}). For high-intensity linear driving, expanding 3D LG $52\to 88$ channels at $I_{15}=1.50$ reduces $\Delta S_{\mathrm{vN}}^{\mathrm{pk}}$ by $16.0\%$ and $\Delta S_{\mathrm{lin}}^{\mathrm{pk}}$ by $16.8\%$ while preserving $N(T_p)$ ($0.8678$ vs.\ $0.8675$) and $\Delta S_{\mathrm{vN}}^{\mathrm{ion}}/P_{\mathrm{BI}}$ ($0.49$ vs.\ $0.46$). At $I_{15}=2.00$ (barrier-suppression regime, $P_{l=4}/P_{l=3}=0.974$), 3D single-active-electron $l_{\max}=4\text{--}16$ scans show $l_{\max}=4$ underestimates ionization by $14.5\%$ relative to converged $l_{\max}=16$ (converging within $0.5\%$ by $l_{\max}=12$), while a compact 3-cycle two-electron $52\to 88$-channel LG test shifts $\Delta S_{\mathrm{vN}}^{\mathrm{pk}}$ by $+1.8\%$ and $\Delta S_{\mathrm{lin}}^{\mathrm{pk}}$ by $-2.2\%$ (Table~\ref{tab:sm_gauge_ang}), establishing a conservative $\sim 15\%\text{--}20\%$ angular-truncation uncertainty on our $l_{\max}=4$ $I_{15}=2.00$ surge benchmark.
 
-Finally, Fig.~\ref{fig:sm_conv}(b) tracks the surviving norm $N(t)$ across both campaigns. Because CAP absorption removes outgoing continuum wave packets once they reach $r>R_{\mathrm{im}}$, renormalizing $\rho_1(t)$ by $N(t)^{-1}$ yields the bipartite entanglement of the surviving box state and cannot recover entanglement carried away by absorbed photoelectrons. Across all $I=0.90\times 10^{15}\,\mathrm{W/cm^2}$ runs (linear and elliptical), $1-N(T_p)\le 2.5\%$ (falling to $0.30\%$ at $\varepsilon=0.50$), keeping absorption bias small; at $I=1.50$ ($13.2\%$ loss) and $I=2.00$ ($28.2\%$ loss), the mid-pulse peaks at $t\approx 4.6\text{--}5.0\,T_0$ sample continuum electrons prior to full absorption, whereas the post-pulse drop ($0.2136\to 0.0926$) reflects both radiative/elastic return and CAP loss. Quantifying full-box unabsorbed post-pulse entanglement on ultra-large radial grids ($R_{\max}>200\,\mathrm{a.u.}$) is a natural extension for future work.
+\begin{table*}[t]
+\caption{Controlled 6D LG versus VG partial-wave convergence ladder (top; flat-top $\omega=0.25\,\mathrm{a.u.}$, $E_0=0.12\,\mathrm{a.u.}$, $\varepsilon=0.25$, $N_r=100$) and high-intensity $I_{15}=1.50, 2.00$ angular-truncation bounds (bottom; 3D single-active-electron $l_{\max}=4\text{--}16$ ionization $1-N(T_p)$ plus compact 3-cycle two-electron $52\to 88$-channel $I_{15}=2.00$ LG check).}
+\label{tab:sm_gauge_ang}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{ruledtabular}
+\begin{tabular}{l c c c c}
+6D Basis ($l_{\max}, L_{\max}$) & $2.00\,T_0$ E-crest (LG / VG) & $1.75\,T_0$ A-crest (LG / VG) & $3.00\,T_0$ End (LG / VG) & $|\Delta^{\mathrm{LG}}{-}\Delta^{\mathrm{VG}}|$ ($2.00\,T_0$) \\
+\hline
+\rule{0pt}{2.4ex}$(1, 2)$ complete & $0.004736$ / $0.007254$ & $-0.000094$ / $-0.008243$ & $0.000212$ / $0.000582$ & $2.52{\times}10^{-3}$ \\
+$(2, 4)$ complete & $0.006785$ / $0.005654$ & $-0.000180$ / $-0.000545$ & $0.000026$ / $-0.000070$ & $1.13{\times}10^{-3}$ \\
+$(3, 4)$ truncated & $0.005946$ / $0.005922$ & $0.000344$ / $0.000061$ & $0.000490$ / $0.000504$ & $2.40{\times}10^{-5}$ \\
+$(3, 6)$ complete & $0.005947$ / $0.005927$ & $0.000344$ / $0.000035$ & $0.000487$ / $0.000496$ & $2.04{\times}10^{-5}$ ($0.34\%$) \\
+$(3, 4)$ $V_{ee}=0$ & $6.3{\times}10^{-12}$ / $6.6{\times}10^{-10}$ & $-2.0{\times}10^{-13}$ / $9.36{\times}10^{-7}$ & $-3.8{\times}10^{-14}$ / $2.4{\times}10^{-11}$ & --- \\
+$(3, 6)$ $V_{ee}=0$ & $-4.2{\times}10^{-13}$ / $-5.3{\times}10^{-13}$ & $-3.0{\times}10^{-13}$ / $-4.8{\times}10^{-13}$ & $-8.1{\times}10^{-14}$ / $-1.0{\times}10^{-13}$ & $<1.1{\times}10^{-13}$ \\
+\hline
+\rule{0pt}{2.4ex}3D SAE $1-N(T_p)$ & $l_{\max}=4$ (vs.\ $16$) & $l_{\max}=5$ & $l_{\max}=8$ & $l_{\max}=12$ / $16$ \\
+\hline
+\rule{0pt}{2.3ex}$I_{15}=1.50$ (8-cyc) & $0.0483$ ($+2.7\%$) & $0.0556$ ($+18.3\%$) & $0.0466$ ($-0.8\%$) & $0.0462$ ($-1.8\%$) / $0.0470$ \\
+$I_{15}=2.00$ (8-cyc) & $0.1066$ ($-14.5\%$) & $0.1414$ ($+13.5\%$) & $0.1291$ ($+3.6\%$) & $0.1239$ ($-0.5\%$) / $0.1246$ \\
+\hline
+\rule{0pt}{2.4ex}Compact 2e $I_{15}=2.00$ & $\Delta S_{\mathrm{vN}}^{\mathrm{pk}}$ (52/88ch) & $\Delta S_{\mathrm{lin}}^{\mathrm{pk}}$ (52/88ch) & $N(T_p)$ (52/88ch) & Shift $52\to 88$ch \\
+\hline
+\rule{0pt}{2.3ex}3-cyc LG ($N_r=128$) & $0.05052$ / $0.05145$ & $0.02016$ / $0.01972$ & $0.8428$ / $0.8395$ & $+1.8\%$ ($S_{\mathrm{vN}}$), $-2.2\%$ ($S_{\mathrm{lin}}$) \\
+\end{tabular}
+\end{ruledtabular}
+\end{table*}
+
+% =============================================================================
+\section{CAP-Free Giant-Box Global Entanglement, Analytical SLOCC Bounds, and Matched-Intensity Dimensionality}
+\label{sec:sm_cap}
+% =============================================================================
+
+As tracked in Fig.~\ref{fig:sm_conv}(b), CAP absorption removes outgoing continuum flux once $r>R_{\mathrm{im}}$, so renormalizing $\rho_1(t)$ by $N(t)^{-1}$ yields the entanglement of the post-selected conditional box state $|\Psi_{\mathrm{cond}}(t)\rangle = (K_1\otimes K_2)|\Psi_{\mathrm{global}}(t)\rangle / \sqrt{N(t)}$ (stochastic LOCC filtering). Two rigorous analytical results (both machine-checked over arbitrary finite dimensions in Lean~4) govern the exact relation between conditional and global unconditional entropies:
+\begin{enumerate}
+  \item \emph{Exact three-mode selective continuum-absorption law:} Applying selective continuum absorption $|\chi\rangle\mapsto\sqrt{1-\eta}\,|\tilde{\chi}\rangle$ ($\eta\in[0,1]$) to Eq.~(\ref{eq:sm_3mode_psi}) yields surviving norm $N=1-\Delta N=1-\eta p_1$ and preserves the exact three-mode functional form with conditioned single-ionization weight
+  \begin{equation}
+  p_1^{\mathrm{cond}}(\eta) = \frac{(1-\eta)p_1}{1-\eta p_1} = \frac{p_1 - \Delta N}{1 - \Delta N} \le p_1.
+  \label{eq:sm_slocc}
+  \end{equation}
+  For physical helium core overlap ($s^2\ge 3/4$, i.e., $s\ge 0.866$), selective CAP absorption monotonically underestimates global linear entropy with the exact error bound $0\le S_{\mathrm{lin}}(p_1,s)-S_{\mathrm{lin}}(p_1^{\mathrm{cond}},s)\le 2\Delta N(1-p_1)/N$.
+  \item \emph{General dimension-independent two-sided envelope:} Partitioning electron~2's space into interior box ($\rho_{\mathrm{in}}$, trace $N$) and absorbed exterior ($\rho_{\mathrm{out}}$, trace $1-N$) decomposes the global RDM with zero cross-terms as $\rho_{\mathrm{glob}} = N\rho_{\mathrm{in}} + (1-N)\rho_{\mathrm{out}}$. By exact purity convexity, $\mathrm{Tr}(\rho_{\mathrm{glob}}^2) = N\mathrm{Tr}(\rho_{\mathrm{in}}^2) + (1-N)\mathrm{Tr}(\rho_{\mathrm{out}}^2) - N(1-N)\|\rho_{\mathrm{in}}-\rho_{\mathrm{out}}\|_F^2$, yielding the unconditional two-sided envelope
+  \begin{equation}
+  N\,S_{\mathrm{lin}}(\rho_{\mathrm{in}}) \;\le\; S_{\mathrm{lin}}(\rho_{\mathrm{glob}}) \;\le\; S_{\mathrm{lin}}(\rho_{\mathrm{in}}) + (1-N^2)\bigl[1-S_{\mathrm{lin}}(\rho_{\mathrm{in}})\bigr],
+  \label{eq:sm_cap_bounds}
+  \end{equation}
+  while any single-body non-Hermitian CAP $K\otimes K$ leaves uncorrelated product states at exact zero linear entropy ($S_{\mathrm{lin}}\equiv 0$).
+\end{enumerate}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/figS2_cap_global_and_gauge.pdf}
+\caption{Quantum-information controls for CAP conditioning and 6D local-unitary gauge invariance. (a)~CAP-free giant-box ($X_{\max}=240\,\mathrm{a.u.}$, $N(T_p)=1.0000$; solid navy) versus outer reflection-probe CAP ($|x|>215\,\mathrm{a.u.}$; dashed teal) and CAP-active ($X_{\max}=120\,\mathrm{a.u.}$, $W=55\,\mathrm{a.u.}$, $N(T_p)=0.7557$; dash-dotted red) linear entropy $S_{\mathrm{lin}}(t)$ in 1D+1D helium (6-cycle $400\,\mathrm{nm}$, $I_{15}=1.30$), showing $S_{\mathrm{lin}}^{\mathrm{global}}(t)$ persisting on a high post-pulse plateau inside the proved two-sided envelope of Eq.~(\ref{eq:sm_cap_bounds}) (shaded blue). (b)~Collapse of 6D LG--VG discrepancy $|\Delta S_{\mathrm{vN}}^{\mathrm{LG}}-\Delta S_{\mathrm{vN}}^{\mathrm{VG}}|$ across $l_{\max}=1\to 3$ ($L_{\max}=2l_{\max}$) at E-crest ($2.00\,T_0$, $123$-fold drop), A-crest ($1.75\,T_0$, $26$-fold drop), and post-pulse ($3.00\,T_0$, $44$-fold drop), alongside $V_{ee}=0$ A-crest residual collapsing from $9.36\times 10^{-7}$ ($L_{\max}=4$) to $<4.8\times 10^{-13}$ ($L_{\max}=6$).}
+\label{fig:sm_cap_gauge}
+\end{figure*}
+
+To test Eqs.~(\ref{eq:sm_slocc})--(\ref{eq:sm_cap_bounds}) directly in real-time two-electron TDSE dynamics, Table~\ref{tab:sm_cap} and Fig.~\ref{fig:sm_cap_gauge}(a) compare a reflection-free giant-box 1D+1D helium simulation ($X_{\max}=240\,\mathrm{a.u.}$, $N_x=1{,}601$, $V_{\max}=0$, $N(T_p)=1.000000$, verified reflection-free through the peak by an outer $|x|>215\,\mathrm{a.u.}$ probe CAP with $N=0.9987$ at $4.75\,T_0$) against a CAP-active smaller box ($X_{\max}=120\,\mathrm{a.u.}$, $W=55\,\mathrm{a.u.}$, $N(T_p)=0.7557$, $24.43\%$ norm loss matching 3D $I_{15}=2.00$'s $28.2\%$ loss). At $t=4.00\text{--}4.25\,T_0$ ($2.51\%\text{--}5.16\%$ loss, bracketing 3D $I_{15}=2.00$'s $4.53\%$ mid-pulse peak loss), CAP-conditioned entropy tracks global unconditional entropy within $91.7\%\text{--}97.1\%$ and $P_{\mathrm{BI}}^{\mathrm{cond}}$ matches Eq.~(\ref{eq:sm_slocc}) within $1\%\text{--}3\%$. Crucially, post-pulse ($t=6.00\,T_0$), \emph{global unconditional entanglement remains on a high asymptotic plateau} ($S_{\mathrm{vN}}^{\mathrm{global}}=0.7162\,\mathrm{nats}$, $99.0\%$ of its $0.7235$ peak; $S_{\mathrm{lin}}^{\mathrm{global}}=0.2619$, $95.9\%$ of its $0.2730$ peak), whereas CAP absorption conservatively suppresses conditional entropy to $0.4298$ ($60.0\%$) and $0.1623$ ($62.0\%$), sitting cleanly inside the proved envelope $N S_{\mathrm{lin}}^{\mathrm{cond}}=0.1226 \le 0.2619 \le 0.5216$ [Fig.~\ref{fig:sm_cap_gauge}(a); Fig.~\ref{fig:sm_cap_gauge}(b) shows the companion 6D LG--VG convergence ladder of Table~\ref{tab:sm_gauge_ang}]. Across all $I_{15}=0.90$ production runs, $1-N(T_p)\le 2.5\%$ ($0.30\%$ at $\varepsilon=0.50$; $<0.6\%$ at peak), so conditional and global entropies coincide closely.
+
+\begin{table*}[t]
+\caption{Direct CAP-free giant-box ($X_{\max}=240\,\mathrm{a.u.}$, $N(T_p)=1.000000$) versus CAP-active ($X_{\max}=120\,\mathrm{a.u.}$, $N(T_p)=0.7557$) 1D+1D helium benchmark at $I_{15}=1.30$ (6 cycles, $400\,\mathrm{nm}$), verifying Eq.~(\ref{eq:sm_slocc}) and Eq.~(\ref{eq:sm_cap_bounds}) from rising edge to post-pulse plateau.}
+\label{tab:sm_cap}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{ruledtabular}
+\begin{tabular}{c c c c c c c c}
+$t/T_0$ & $N_{\mathrm{cap}}$ ($\Delta N$) & $S_{\mathrm{vN}}^{\mathrm{glob}} / S_{\mathrm{vN}}^{\mathrm{cond}}$ (ratio) & $S_{\mathrm{lin}}^{\mathrm{glob}} / S_{\mathrm{lin}}^{\mathrm{cond}}$ (ratio) & $P_{\mathrm{BI}}^{\mathrm{glob}}$ & $P_{\mathrm{BI}}^{\mathrm{cond}}$ (Eq.~\ref{eq:sm_slocc}) & $N S_{\mathrm{lin}}^{\mathrm{cond}}$ & Upper Eq.~(\ref{eq:sm_cap_bounds}) \\
+\hline
+3.50 & 0.9976 ($0.24\%$) & 0.4533 / 0.4505 ($99.4\%$) & 0.1802 / 0.1794 ($99.5\%$) & 0.2877 & 0.2863 (0.2860) & 0.1789 & 0.1834 \\
+4.00 & 0.9749 ($2.51\%$) & 0.6166 / 0.5976 ($96.9\%$) & 0.2456 / 0.2384 ($97.1\%$) & 0.3686 & 0.3553 (0.3524) & 0.2324 & 0.2762 \\
+4.25 & 0.9484 ($5.16\%$) & 0.6396 / 0.5868 ($91.7\%$) & 0.2383 / 0.2201 ($92.3\%$) & 0.3799 & 0.3550 (0.3462) & 0.2087 & 0.2985 \\
+4.75 & 0.8923 ($10.77\%$) & 0.7235 / 0.6193 ($85.6\%$) & 0.2730 / 0.2376 ($87.0\%$) & 0.3686 & 0.3113 (0.2924) & 0.2120 & 0.3930 \\
+5.50 & 0.7993 ($20.07\%$) & 0.7086 / 0.4903 ($69.2\%$) & 0.2600 / 0.1838 ($70.7\%$) & 0.3891 & 0.2723 (0.2358) & 0.1469 & 0.4786 \\
+6.00 & 0.7557 ($24.43\%$) & 0.7162 / 0.4298 ($60.0\%$) & 0.2619 / 0.1623 ($62.0\%$) & 0.3722 & 0.2149 (0.1693) & 0.1226 & 0.5216 \\
+\end{tabular}
+\end{ruledtabular}
+\end{table*}
+
+Finally, Table~\ref{tab:sm_1d3d} reports the exact matched-intensity 1D+1D versus 3D+3D comparison plotted in Fig.~3(b) of the Main Text across $I_{15}=0.90, 1.50, 2.00$ alongside the 1D+1D continuous interaction dial $\lambda_{ee}\in[0,1]$ ($I_{15}=2.25$). At every matched intensity, 1D+1D overestimates peak $S_{\mathrm{lin}}$ by factors of $5.36\text{--}9.25$ and post-pulse $S_{\mathrm{lin}}(T_p)$ by factors of $3.94\text{--}11.44$ (and peak $S_{\mathrm{vN}}$ by $5.05\text{--}7.52$-fold), while the continuous $\lambda_{ee}$ dial confirms smooth monotonic growth from exact zero entanglement at $\lambda_{ee}=0$ ($S_{\mathrm{lin}}\equiv 0$) to $S_{\mathrm{lin}}(0)=0.0291$ and $S_{\mathrm{lin}}(T_p)=0.4409$ at $\lambda_{ee}=1$ ($N(T_p)=0.2811$). Across all 16 Table~I production rows, peak two-orbital fermionic concurrence spans $\mathcal{C}_F=0.1674\text{--}0.4132$ with spin-orbital purity $\mathrm{Tr}[(\rho_1^{(\mathrm{so})})^2]=0.4930\text{--}0.4573<1/2$, confirming strict Slater rank $R_S\ge 2$ throughout.
+
+\begin{table*}[t]
+\caption{Matched-intensity 1D+1D versus 3D+3D (52-channel LG) dimensionality comparison across $I_{15}=0.90, 1.50, 2.00$ (top; 8-cycle $400\,\mathrm{nm}$ pulses) and 1D+1D continuous interaction dial $\lambda_{ee}\in[0,1]$ at $I_{15}=2.25$ (bottom).}
+\label{tab:sm_1d3d}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{ruledtabular}
+\begin{tabular}{l c c c c c}
+$I_{15}$ & 1D/3D Peak $S_{\mathrm{lin}}$ (ratio) & 1D/3D Post $S_{\mathrm{lin}}$ (ratio) & 1D/3D Peak $S_{\mathrm{vN}}$ (ratio) & 1D/3D $N(T_p)$ & Static $S_{\mathrm{lin}}(0)$ \\
+\hline
+$0.90$ & 0.1317/0.0217 (6.07) & 0.0676/0.0172 (3.94) & 0.3787/0.0749 (5.05) & 0.8834/0.9751 & 0.02915/0.01634 \\
+$1.50$ & 0.3810/0.0412 (9.25) & 0.2199/0.0192 (11.44) & 0.9408/0.1250 (7.52) & 0.5377/0.8678 & 0.02915/0.01634 \\
+$2.00$ & 0.4580/0.0854 (5.36) & 0.2346/0.0285 (8.24) & 1.1013/0.2136 (5.16) & 0.3674/0.7183 & 0.02915/0.01634 \\
+\hline
+1D Dial ($I_{15}=2.25$) & $\lambda_{ee}=0.00$ & $\lambda_{ee}=0.25$ & $\lambda_{ee}=0.50$ & $\lambda_{ee}=0.75$ & $\lambda_{ee}=1.00$ \\
+\hline
+Static $S_{\mathrm{lin}}(0)$ & 0.0000 & 0.0013 & 0.0059 & 0.0147 & 0.0291 \\
+Post-pulse $S_{\mathrm{lin}}(T_p)$ & 0.0000 & 0.0016 & 0.0098 & 0.0729 & 0.4409 \\
+Surviving norm $N(T_p)$ & 0.9996 & 0.9920 & 0.9051 & 0.6018 & 0.2811 \\
+\end{tabular}
+\end{ruledtabular}
+\end{table*}
 
 \bibliography{refs_prl}
 
