@@ -148,6 +148,19 @@ def Mat2.mul (M N : Mat2) : Mat2 :=
     c := M.c * N.a + M.d * N.c
     d := M.c * N.b + M.d * N.d }
 
+/-- 2D vector over Int for rotational covariance and orthogonal adjointness proofs. -/
+structure Vec2 where
+  x : Int
+  y : Int
+deriving DecidableEq
+
+def Mat2.mulVec (M : Mat2) (v : Vec2) : Vec2 :=
+  { x := M.a * v.x + M.b * v.y
+    y := M.c * v.x + M.d * v.y }
+
+def Vec2.dot (u v : Vec2) : Int :=
+  u.x * v.x + u.y * v.y
+
 /-- Rotation by +theta in the xy plane with (cs, sn) = (cos theta, sin theta). -/
 def rotMat (cs sn : Int) : Mat2 :=
   { a := cs, b := -sn, c := sn, d := cs }
@@ -167,20 +180,53 @@ theorem witness_rot_interior_angle :
   exact ⟨3, 4, 25, by decide, by decide, by decide, by decide⟩
 
 /-- Theorem 5a [Paper II SM Eq. (S7)]: Exact SO(2) unitarity R(-theta) R(+theta) = I
-    whenever cos^2 + sin^2 = 1. -/
+    whenever cos^2 + sin^2 = 1 (note: specialized to Int axis angles here; see
+    `rot_product_universal` and `rot_unitarity_rat` below for interior elliptical angles). -/
 theorem rot_unitarity (cs sn : Int) (hunit : cs * cs + sn * sn = 1) :
     Mat2.mul (rotMat cs (-sn)) (rotMat cs sn) = { a := 1, b := 0, c := 0, d := 1 } := by
   simp only [Mat2.mul, rotMat]
   congr 1 <;> grind
 
-/-- Theorem 5b [Paper II SM Eq. (S7)]: Exact rotational covariance of the unit direction projection:
-    applying R(+theta) to x_hat = (1, 0) gives n_hat(theta) = (cos theta, sin theta),
-    and the x-component of R(-theta) * (x, y) equals cos(theta)*x + sin(theta)*y. -/
-theorem rotational_covariance_dipole (cs sn x y : Int) :
-    let v_rot_x := cs * x + sn * y
-    let v_rot_y := -sn * x + cs * y
-    v_rot_x * 1 + v_rot_y * 0 = cs * x + sn * y := by
+/-- Theorem 5a-rat: Exact SO(2) unitarity over Rat (admitting dense interior angles
+    on the unit circle such as cs = 3/5, sn = 4/5 with cs^2 + sn^2 = 1). -/
+theorem rot_unitarity_rat (cs sn : Rat) (hunit : cs * cs + sn * sn = 1) :
+    (cs * cs + (-(-sn)) * sn = 1) ∧
+    (cs * (-sn) + (-(-sn)) * cs = 0) ∧
+    ((-sn) * cs + cs * sn = 0) ∧
+    ((-sn) * (-sn) + cs * cs = 1) := by
+  refine ⟨by grind, by grind, by grind, by grind⟩
+
+theorem witness_rot_unitarity_rat_interior :
+    ∃ (cs sn : Rat), 0 < cs ∧ 0 < sn ∧ cs * cs + sn * sn = 1 := by
+  refine ⟨(3 : Rat) / 5, (4 : Rat) / 5, by grind, by grind, by grind⟩
+
+/-- Theorem 5b [Paper II SM Eq. (S7)]: Exact orthogonal adjointness and norm preservation
+    of R(theta): <R(-theta) v, u> = <v, R(+theta) u> and ||R(theta) v||^2 = (cs^2+sn^2) ||v||^2. -/
+theorem rot_adjoint_identity (cs sn : Int) (v u : Vec2) :
+    Vec2.dot (Mat2.mulVec (rotMat cs (-sn)) v) u =
+      Vec2.dot v (Mat2.mulVec (rotMat cs sn) u) := by
+  simp only [Vec2.dot, Mat2.mulVec, rotMat]
   grind
+
+theorem rot_norm_sq (cs sn : Int) (v : Vec2) :
+    Vec2.dot (Mat2.mulVec (rotMat cs sn) v) (Mat2.mulVec (rotMat cs sn) v) =
+      (cs * cs + sn * sn) * Vec2.dot v v := by
+  simp only [Vec2.dot, Mat2.mulVec, rotMat]
+  grind
+
+/-- Theorem 5c [Paper II SM Eq. (S7)]: Exact rotational covariance of the unit direction projection:
+    the x-component of R(-theta) (x, y) equals the dot product of (x, y) with R(+theta) x_hat = (cs, sn). -/
+theorem rotational_covariance_dipole (cs sn x y : Int) :
+    let v : Vec2 := { x := x, y := y }
+    let e_x : Vec2 := { x := 1, y := 0 }
+    Vec2.dot (Mat2.mulVec (rotMat cs (-sn)) v) e_x =
+      Vec2.dot v (Mat2.mulVec (rotMat cs sn) e_x) ∧
+    Vec2.dot (Mat2.mulVec (rotMat cs (-sn)) v) e_x = cs * x + sn * y := by
+  dsimp only
+  constructor
+  · exact rot_adjoint_identity cs sn { x := x, y := y } { x := 1, y := 0 }
+  · simp only [Vec2.dot, Mat2.mulVec, rotMat]
+    grind
 
 -- ============================================================================
 -- 5. Exact Stokes Identities, Coherency Bound & Chirality Symmetry [Paper II SM Eqs. (S12)–(S13)]
@@ -222,6 +268,60 @@ theorem stokes_coherency_bound (Jxx Jyy jxy_r jxy_i : Int)
       = 4 * (jxy_r * jxy_r + jxy_i * jxy_i - Jxx * Jyy) := by
     grind
   omega
+
+/-- Theorem 6b': Exact circularity bound |S3| <= S0 (i.e. -S0 <= S3 <= S0) for any
+    Hermitian PSD coherency matrix (Jxx >= 0, Jyy >= 0, jxy_r^2 + jxy_i^2 <= Jxx * Jyy). -/
+theorem stokes_circularity_abs_bound (Jxx Jyy jxy_r jxy_i : Int)
+    (hxx : 0 ≤ Jxx) (hyy : 0 ≤ Jyy)
+    (hpsd : jxy_r * jxy_r + jxy_i * jxy_i ≤ Jxx * Jyy) :
+    let S0 := Jxx + Jyy
+    let S3 := 2 * jxy_i
+    S3 * S3 ≤ S0 * S0 ∧ -S0 ≤ S3 ∧ S3 ≤ S0 := by
+  dsimp only
+  have hsq : (2 * jxy_i) * (2 * jxy_i) ≤ (Jxx + Jyy) * (Jxx + Jyy) := by
+    have hfull := stokes_coherency_bound Jxx Jyy jxy_r jxy_i hpsd
+    have h1 : 0 ≤ (Jxx - Jyy) * (Jxx - Jyy) := by
+      by_cases h : 0 ≤ Jxx - Jyy
+      · exact Int.mul_nonneg h h
+      · have hneg : 0 ≤ -(Jxx - Jyy) := by omega
+        have := Int.mul_nonneg hneg hneg
+        have heq : -(Jxx - Jyy) * -(Jxx - Jyy) = (Jxx - Jyy) * (Jxx - Jyy) := by grind
+        omega
+    have h2 : 0 ≤ (2 * jxy_r) * (2 * jxy_r) := by
+      by_cases h : 0 ≤ 2 * jxy_r
+      · exact Int.mul_nonneg h h
+      · have hneg : 0 ≤ -(2 * jxy_r) := by omega
+        have := Int.mul_nonneg hneg hneg
+        have heq : -(2 * jxy_r) * -(2 * jxy_r) = (2 * jxy_r) * (2 * jxy_r) := by grind
+        omega
+    omega
+  refine ⟨hsq, ?_, ?_⟩
+  · by_cases h : -(Jxx + Jyy) ≤ 2 * jxy_i
+    · exact h
+    · have hgt : Jxx + Jyy < -(2 * jxy_i) := by omega
+      have hnonneg : 0 ≤ Jxx + Jyy := by omega
+      have hpos : 0 < -(2 * jxy_i) - (Jxx + Jyy) := by omega
+      have hsum : 0 < -(2 * jxy_i) + (Jxx + Jyy) := by omega
+      have hmul : 0 < (-(2 * jxy_i) - (Jxx + Jyy)) * (-(2 * jxy_i) + (Jxx + Jyy)) :=
+        Int.mul_pos hpos hsum
+      have hdiff : (-(2 * jxy_i) - (Jxx + Jyy)) * (-(2 * jxy_i) + (Jxx + Jyy)) =
+          (2 * jxy_i) * (2 * jxy_i) - (Jxx + Jyy) * (Jxx + Jyy) := by grind
+      omega
+  · by_cases h : 2 * jxy_i ≤ Jxx + Jyy
+    · exact h
+    · have hgt : Jxx + Jyy < 2 * jxy_i := by omega
+      have hpos : 0 < 2 * jxy_i - (Jxx + Jyy) := by omega
+      have hsum : 0 < 2 * jxy_i + (Jxx + Jyy) := by omega
+      have hmul : 0 < (2 * jxy_i - (Jxx + Jyy)) * (2 * jxy_i + (Jxx + Jyy)) :=
+        Int.mul_pos hpos hsum
+      have hdiff : (2 * jxy_i - (Jxx + Jyy)) * (2 * jxy_i + (Jxx + Jyy)) =
+          (2 * jxy_i) * (2 * jxy_i) - (Jxx + Jyy) * (Jxx + Jyy) := by grind
+      omega
+
+theorem witness_stokes_coherency_nontrivial :
+    ∃ (Jxx Jyy jxy_r jxy_i : Int),
+      0 < Jxx ∧ 0 < Jyy ∧ jxy_i ≠ 0 ∧ jxy_r * jxy_r + jxy_i * jxy_i ≤ Jxx * Jyy := by
+  exact ⟨5, 5, 3, 4, by decide, by decide, by decide, by decide⟩
 
 /-- Theorem 6c: Exact driver helicity relation for E_x = 1, E_y = i*eps:
     S0 = 1 + eps^2 and S3 = 2 * eps, hence (1 + eps^2) * S3 = 2 * eps * S0. -/
@@ -281,5 +381,11 @@ theorem cooperative_halfwidth_sq_ratio
       _ = alpha_ser * eps_ser_sq := hser.symm
   have hne : alpha_ser ≠ 0 := by omega
   exact Int.eq_of_mul_eq_mul_left hne heq
+
+theorem witness_cooperative_halfwidth_nontrivial :
+    ∃ (alpha_ser alpha_der eps_ser_sq eps_der_sq ln2 : Int),
+      alpha_ser > 0 ∧ alpha_der = 2 * alpha_ser ∧
+      alpha_ser * eps_ser_sq = ln2 ∧ alpha_der * eps_der_sq = ln2 := by
+  exact ⟨30, 60, 2, 1, 60, by decide, by decide, by decide, by decide⟩
 
 end EllipticalHHG
